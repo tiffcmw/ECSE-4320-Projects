@@ -92,3 +92,15 @@ Conditions: **S** plain thread (Super, full clock). **H** thread at QoS utility 
 ### H8. Replication across the OS upgrade
 
 On macOS 27.0.1 the Oct 6 headline values reproduce within 10%: L1 latency 0.66 ns, random chase at 1 GB 110 ns, sequential chase at 1 GB 7.8 ns, background-policy compute slowdown 3.3x.
+
+## Round 3 (2026-12-11): same-node control for the stride sweep, written before it was run
+
+**Disclosure.** Written after the report was built. The sequential-stride values were known; no random chain at a stride other than 128 B (or the TLB layouts) had been run. Reason: a stride sweep over a fixed 1 GB buffer changes the number of lines touched (1 GB of lines at 128 B spacing, 2 MB at 64 KB), so large strides cannot be compared with the 128 B random chain.
+
+**Design.** For each stride, the sequential chain and a random single-cycle chain over exactly the same node addresses, 1 GB buffer, 3 rounds of 5 repetitions.
+
+**Predictions.**
+
+- H9a. At 128 B to 1 KB spacing, the random chain is at least 2.5x slower than the sequential chain.
+- H9b. At 16 KB and 64 KB spacing, the random chain is less than 2x slower than the sequential chain (little prefetch benefit once each node is on its own page).
+- Expected failure mode: at power-of-two spacing all nodes share the same in-page position, so both orders can be dominated by cache-set conflicts and say little about the prefetcher.
