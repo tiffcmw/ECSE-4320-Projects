@@ -10,7 +10,7 @@ Track A, Project A1 (Advanced OS and CPU Feature Exploration), measured on an Ap
 
 ## 2. Report
 
-[report/ProjectA1_Report.pdf](report/ProjectA1_Report.pdf). Section 5 is the AI-resilience checkpoint, Section 6 the failure cases, Section 7 the hypothesis scorecard, Appendix A the AI-use note (also [docs/AI_USE.md](docs/AI_USE.md)).
+Report: [report/ProjectA1_Report.pdf](report/ProjectA1_Report.pdf)
 
 ## 3. Layout
 
@@ -26,7 +26,7 @@ Project-A1/
   data/env/         environment captured before and after the full run
   data/diagnostics/ test log, run log, disassembly, memory-pressure diagnostic
   plots/            PNG and PDF figures
-  docs/             HYPOTHESES.md, METHODOLOGY.md, ENVIRONMENT.md, AI_USE.md; PLAN.md and NOTES_* are historical
+  docs/             HYPOTHESES.md, METHODOLOGY.md, ENVIRONMENT.md; PLAN.md and NOTES_* are historical
 ```
 
 ## 4. Requirements

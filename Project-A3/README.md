@@ -2,8 +2,7 @@
 
 Blocked Bloom, XOR and cuckoo filters in C, measured on an Apple M5 Max under macOS.
 
-**Report:** `report/ProjectA3_Report.pdf`, also as `report/ProjectA3_Report.docx` (both built from `report_src/`;
-edit the template, not the built files).
+Report: [report/ProjectA3_Report.pdf](report/ProjectA3_Report.pdf)
 
 ## Layout
 
@@ -19,7 +18,6 @@ edit the template, not the built files).
 | `data/env/` | Hardware and OS capture, test logs |
 | `plots/` | Figures (PNG and PDF) |
 | `docs/HYPOTHESES.md` | Predictions, written before the experiments |
-| `docs/AI_USE.md` | AI-use note and verification checklist |
 
 ## Requirements
 

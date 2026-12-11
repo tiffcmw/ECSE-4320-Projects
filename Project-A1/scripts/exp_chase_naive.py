@@ -1,6 +1,6 @@
 """E1x (AI-resilience, 'before'): the obvious sequentially linked chase.
 Node i points to node i+1, so the hardware prefetcher can predict every load.
-Kept as a deliberately flawed design; see docs/AI_USE.md."""
+Kept as a deliberately flawed design; see Section 5 of the report."""
 import runlib
 from sizes import chase_sizes
 

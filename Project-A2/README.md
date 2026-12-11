@@ -2,7 +2,7 @@
 
 A packed, blocked dense GEMM and a CSR times dense kernel (C, NEON, pthreads), with measurements of SIMD and threading speedup, break-even density, working-set transitions, a roofline, tiling and layout, sparsity structure and conversion cost.
 
-**Report:** [report/ProjectA2_Report.pdf](report/ProjectA2_Report.pdf) (Word copy: [report/ProjectA2_Report.docx](report/ProjectA2_Report.docx)). Read it first.
+Report: [report/ProjectA2_Report.pdf](report/ProjectA2_Report.pdf)
 
 ## Layout
 
@@ -15,7 +15,7 @@ data/processed/ summary.csv (medians and quartiles), breakeven.csv, amortization
 data/env/       machine capture before and after, test log
 plots/          figures (PNG and PDF)
 report_src/     REPORT.template.md (text), REPORT.md (generated)
-docs/           HYPOTHESES.md (written before the code ran), AI_USE.md
+docs/           HYPOTHESES.md (written before the code ran)
 ```
 
 ## Requirements

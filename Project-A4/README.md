@@ -3,7 +3,7 @@
 A chained hash table in C (64-bit keys, 16-byte values, insert / find / erase) with a global mutex
 and with lock striping, measured on an Apple M5 Max under macOS.
 
-Report: [`report/ProjectA4_Report.pdf`](report/ProjectA4_Report.pdf) (Word copy: `report/ProjectA4_Report.docx`; source in `report_src/`).
+Report: [report/ProjectA4_Report.pdf](report/ProjectA4_Report.pdf)
 
 ## Layout
 
@@ -17,7 +17,6 @@ Report: [`report/ProjectA4_Report.pdf`](report/ProjectA4_Report.pdf) (Word copy:
 | `data/processed/` | Medians and quartiles made by `scripts/analyze.py` |
 | `data/env/` | Machine capture before and after, test logs, TSan reports, call-stack samples |
 | `docs/HYPOTHESES.md` | Predictions, written before the experiments they cover |
-| `docs/AI_USE.md` | AI-use note and verification checklist |
 | `plots/`, `report/`, `report_src/` | Figures, PDF, report template and filled Markdown |
 
 ## Requirements

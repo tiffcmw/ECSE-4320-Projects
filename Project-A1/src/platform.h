@@ -45,7 +45,7 @@ static inline int qos_from_name(const char *s) {
 
 // Set QoS on the CALLING thread. Must run inside the thread that does the work
 // (setting it on a different thread, or after the work starts, is the flawed
-// design documented in docs/AI_USE.md). Returns 0 on success.
+// design documented in Section 5 of the report). Returns 0 on success.
 static inline int set_thread_qos(int qos) {
     if (qos < 0) return 0;
     return pthread_set_qos_class_self_np((qos_class_t)qos, 0);
