@@ -51,6 +51,7 @@ Without measuring (seconds, any power state):
 ./scripts/make_plots.sh              # processed CSVs and plots from the newest raw files
 python3 scripts/build_report.py      # fill report_src/REPORT.md from data/
 python3 scripts/make_pdf.py          # report/ProjectA1_Report.pdf
+python3 scripts/make_docx.py         # report/ProjectA1_Report.docx (needs pip install python-docx)
 ```
 
 A new full run adds timestamped raw files; plots and the report then use the newest ones. The report text states some conclusions in words (verdicts, comparisons), so reread it against the new numbers.

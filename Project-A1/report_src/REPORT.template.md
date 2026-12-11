@@ -1,7 +1,7 @@
 <div class="title">Cache/TLB Behavior, QoS Scheduling and Their Interaction on an Apple M5 Max</div>
 <div class="subtitle">ECSE 4320/6320 Advanced Computer Systems, Track A Project A1</div>
 <div class="date">December 11, 2026</div>
-<div class="date">[TODO (student): author name or names]</div>
+<div class="date">Tiffany Cheng</div>
 
 # Summary
 
@@ -138,6 +138,12 @@ Statements are marked as **measured** (read from saved data), **inferred** (a me
 
 The first session compared a plain thread with one under `taskpolicy -c background`. That changes core type and clock together, so it cannot say which caused the difference. The second design separates them. A repetition is kept only if the counters show it ran on the intended core type ({{offtier}} latency repetitions were rejected; every point keeps at least {{lat_reps_min}}).
 
+| Item | This experiment |
+|---|---|
+| **Question** | Does the cost of running on a Performance core instead of a Super core depend on the working-set size, and how much of the cost of background policy is clock rather than core type? |
+| **Design** | Working-set size crossed with the three placement conditions below, for load latency and read bandwidth, keeping only repetitions that ran on the intended core type; a further run with 18 plain threads |
+| **Metrics** | Nanoseconds and core cycles per load; ratios H/S and B/S; read bandwidth (GB/s); core type and clock from the per-thread counters |
+
 | Condition | How it is obtained | Observed |
 |---|---|---|
 | **S** | Plain thread | Super core, {{ghz_S}} GHz |
@@ -267,9 +273,5 @@ Raw data are in `data/raw/` (first session in `data/raw/session_20261006/`), pro
 # Appendix A. AI-use note
 
 - **Tool.** Claude Code (model Claude Sonnet 5.5), in two sessions: 6 October and 11 December 2026.
-- **What the AI did.** It wrote the benchmarks, tests, scripts and plots; designed the sweeps and wrote the hypotheses; ran every measurement and probe on the student's machine; analysed the data; and wrote this report and the repository documents.
-- **What the student supplied.** The assignment and task brief, the instruction to keep the two mechanisms, the choice to frame core types as Super against Performance (first session), a review of the first draft listing four problems (stride comparison, TLB explanation, placement cross-check, inconsistent statements), and the machine, plugged in for the final run with a request to leave it alone.
-- **Problems found in the AI's own work.** Arithmetic-limited bandwidth kernels and the core-type/clock confound (Section 5); in the first draft of this report, an unsupported cache-set explanation for the TLB layouts and a stride comparison across different line counts, both raised in review; a power check that looked for a setting name macOS 27 no longer uses; in the first session, an unsupported explanation in a code comment and an experiment started by accident and discarded.
-- **Where expectations were wrong.** One L2 plateau, a larger stride defeating the prefetcher, a larger TLB penalty with random offsets, little prefetch benefit at 16 and 64 KB spacing, no thread-scaling loss up to 6 threads, and a split by core type at 8 to 16 MB with 18 threads.
-- **Checks by the AI.** Known-answer tests, an independent placement cross-check with Instruments, replication of first-session values, regeneration of processed data from raw, and report numbers filled by script from the saved data.
-- **What the student independently tested or modified.** [TODO (student): describe what you ran, checked or changed yourself. The checklist in docs/AI_USE.md suggests items.]
+- **AI.** Benchmark code and correctness checks; cache, TLB and prefetcher measurements; plots and tables; QoS scheduling analysis; placement and working-set interaction; pitfall, failure cases and hypotheses; report text.
+- **Human.** Provided the assignment, a task brief and the test machine; decided to keep the two mechanisms and to compare Super with Performance cores.
