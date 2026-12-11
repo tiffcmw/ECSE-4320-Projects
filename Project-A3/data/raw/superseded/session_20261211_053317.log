@@ -1,0 +1,22 @@
+2026-12-11T05:33:17 start load=2.67,2.13 Now drawing from 'AC Power' swap: total = 22528.00M  used = 21534.56M  free = 993.44M  (encrypted)
+2026-12-11T05:33:32 calib round 0: 6 configs in 15.6 s (including any lock wait) load=2.94
+2026-12-11T05:34:12 fpr round 0: 246 configs in 40.4 s (including any lock wait) load=2.61
+2026-12-11T05:35:32 lookup round 0: 138 configs in 79.8 s (including any lock wait) load=2.42
+2026-12-11T05:36:52 lookup round 1: 138 configs in 79.7 s (including any lock wait) load=2.09
+2026-12-11T05:38:12 lookup round 2: 138 configs in 80.0 s (including any lock wait) load=2.82
+2026-12-11T05:38:17 batch round 0: 15 configs in 5.4 s (including any lock wait) load=2.69
+2026-12-11T05:38:23 batch round 1: 15 configs in 5.4 s (including any lock wait) load=2.55
+2026-12-11T05:38:28 batch round 2: 15 configs in 5.5 s (including any lock wait) load=2.43
+2026-12-11T05:38:54 build round 0: 12 configs in 26.0 s (including any lock wait) load=2.10
+2026-12-11T05:39:20 build round 1: 12 configs in 25.5 s (including any lock wait) load=2.06
+2026-12-11T05:39:45 build round 2: 12 configs in 25.5 s (including any lock wait) load=1.69
+2026-12-11T05:39:54 dyn round 0: 6 configs in 8.8 s (including any lock wait) load=1.59
+2026-12-11T05:40:03 dyn round 1: 6 configs in 8.7 s (including any lock wait) load=1.65
+2026-12-11T05:40:12 dyn round 2: 6 configs in 8.7 s (including any lock wait) load=1.60
+2026-12-11T05:40:28 maxload round 0: 165 configs in 16.0 s (including any lock wait) load=1.69
+2026-12-11T05:40:28 drop round 0: 90 configs in 0.2 s (including any lock wait) load=1.64
+2026-12-11T05:40:28 baddelete round 0: 15 configs in 0.0 s (including any lock wait) load=1.64
+2026-12-11T05:40:28 bloomfill round 0: 2 configs in 0.7 s (including any lock wait) load=1.64
+2026-12-11T05:40:29 bloomfill round 1: 2 configs in 0.7 s (including any lock wait) load=1.64
+2026-12-11T05:40:30 bloomfill round 2: 2 configs in 0.7 s (including any lock wait) load=1.64
+2026-12-11T05:40:30 end load=1.64,1.99 Now drawing from 'AC Power' swap: total = 22528.00M  used = 21502.56M  free = 1025.44M  (encrypted)
