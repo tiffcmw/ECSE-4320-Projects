@@ -7,7 +7,7 @@
 
 Two mechanisms are studied on one machine: **cache, TLB and prefetcher behavior** (Mechanism 1) and **scheduling and isolation through thread QoS classes and `taskpolicy`** (Mechanism 2), plus the **interaction** between where a thread is scheduled and how large its working set is. All results come from runs on 11 December 2026 unless a table says otherwise.
 
-- **Memory hierarchy (measured).** A dependent load on a Super core costs 0.656 ns up to 128 KB, then 2.62 ns, 7.11 to 8.12 ns, and 109 ns in DRAM. Spreading lines over 16 KB pages adds 7.2 ns at 65,536 pages.
+- **Memory hierarchy (measured).** A dependent load on a Super core costs 0.656 ns up to 128 KB, then 2.62 ns, 7.11 to 8.12 ns, and 109 ns in DRAM. Spreading lines over 16 KB pages adds 7.2 ns (random in-page offsets) or 13.4 ns (regular offsets) at 65,536 pages.
 - **Scheduling (measured).** On an idle machine the five thread QoS classes differ by 0.5% for one thread. `taskpolicy -b` slows the same loop 3.22x, almost exactly the clock ratio of 3.16 (4.57 to 1.45 GHz) at unchanged cycles per operation. Under contention, thread QoS class does not isolate: CPU share stays at 0.47 to 0.48 for every class.
 - **Interaction (measured).** Moving a thread from a Super to a Performance core at full clock changes load latency by anywhere from 0.66x (1.4 MB) to 6.6x (128 KB), depending only on working-set size. Inside both L1 caches and in DRAM the change is under 10%.
 - **Pitfall corrected.** A sequentially linked pointer chase reports 7.97 ns at 1 GB, 13.6 times too low, while passing every functional check.
@@ -31,7 +31,7 @@ Statements are marked as **measured** (read from saved data), **inferred** (a me
 | Power and frequency | AC power, `powermode 0`; macOS exposes no governor or fixed frequency; clock is measured per repetition |
 | Pinning | Not available. QoS and `taskpolicy` are scheduling hints; placement is observed, never set |
 | Repetitions | 3 shuffled rounds of 5 (15 per point; the sequential-chase "before" data uses 10), after warm-ups |
-| Host state | Normal desktop applications open; 1-minute load 2.2 at start; no thermal warning recorded |
+| Host state | Not an idle machine: desktop applications and the AI coding session stayed open; 1-minute load 2.2 at the start of the full run; no thermal warning recorded. The stride control ran later the same night |
 
 <div class="cap tcap">Table 2. Linux facilities named in the assignment and what replaces them here.</div>
 
@@ -44,15 +44,15 @@ Statements are marked as **measured** (read from saved data), **inferred** (a me
 | hugetlbfs, THP | Not used | Only the 16 KB base page was measured |
 | SMT and governor controls | Not applicable | No SMT; no user-settable governor |
 
-**Timing and noise control.** Time is `mach_absolute_time` converted to ns; the timed regions of the chase and bandwidth benchmarks are at least 20 ms. A fixed-work loop has an interquartile range of 3.4% of its median. Configurations run in a new random order each round under `caffeinate`. Power and thermal state are recorded around every invocation, and a disturbed repetition is flagged and excluded (0 of 27,468 rows). Repetitions with page faults inside the timed region are also excluded. Tables report medians; plot bands are interquartile ranges.
+**Timing and noise control.** Time is `mach_absolute_time` converted to ns; the timed regions of the chase and bandwidth benchmarks are at least 20 ms. A fixed-work loop has an interquartile range of 3.4% of its median. Configurations run in a new random order each round under `caffeinate`. Power and thermal state are recorded around every invocation, and a disturbed repetition is flagged and excluded (0 of 27,708 rows). Repetitions with page faults inside the timed region are also excluded. Tables report medians; plot bands are interquartile ranges.
 
 **Correctness and sanity checks** (all passed from a clean build, `data/diagnostics/test_harness.log`, 25 checks):
 
 - Every pointer chase is verified to be one cycle visiting every node, and a deliberately broken chain is rejected.
 - Sequential-order and random-order read kernels must give the same checksum as a scalar XOR; the triad has a known answer.
-- The counter interface is accepted only after known answers: a dependent add chain costs 1.004 cycles per add (expected 1), and a chase step is 3.002 instructions (expected 3) and 3.013 cycles in L1.
+- The counter interface is accepted only after known answers: a dependent add chain costs 1.001 cycles per add (expected 1), and a chase step is 3.001 instructions (expected 3) and 3.059 cycles in L1.
 - The timed chase loop was checked in the disassembly: `ldr x25, [x25]; subs; b.ne`, each load depending on the previous one.
-- Placement from the counters agrees with Instruments: share of CPU time on Super cores is 1.000 for a plain thread, 0.000 under `taskpolicy -b`, and 0.266 for four background-QoS threads (counter mean in separate runs: 0.33).
+- Placement from the counters agrees with Instruments: share of CPU time on Super cores is 0.995 to 1.000 for a plain thread, 0.993 to 1.000 for a single background-QoS thread (two probes each), 0.000 under `taskpolicy -b`, and 0.266 for four background-QoS threads (counter mean in separate runs: 0.33).
 
 # 2. Mechanism 1: caches, TLB and prefetcher
 
@@ -102,7 +102,7 @@ Statements are marked as **measured** (read from saved data), **inferred** (a me
 
 **Result (measured).** The paged layouts first cost more at 256 pages (1.3 ns over packed). A second rise starts between 2,048 and 4,096 pages. At 65,536 pages the random-offset layout adds 7.2 ns and the regular-offset layout 13.4 ns (the 6 October session measured 18.5 ns with the regular layout).
 
-**Interpretation.** The two rises fit a first-level and a second-level TLB (**inferred**). The regular layout places line *i* at byte offset 128*i* modulo the page size, so cache sets fill unevenly and its extra cost is not all translation (**inferred** from the difference between the two layouts, which touch the same pages). H5 is **supported**. H1b is **partly supported**: onset as predicted, but "at least 10 ns" holds only for the confounded layout.
+**Interpretation.** The two rises fit a first-level and a second-level TLB (**inferred**). The two paged layouts use the same number of lines and pages, yet their cost differs, so "paged minus packed" is not a pure translation cost. The cause of the difference is not known. It is not an uneven spread over in-page line positions: the regular layout puts exactly the same number of lines at each of the 128 positions, and random offsets do not. Physical addresses, which can decide placement in larger caches, are not visible. H5, which defined the penalty with random offsets, is **supported** as a measurement. H1b is **partly supported**: onset as predicted; its "at least 10 ns" is met with regular offsets and not with random ones.
 
 ## 2.3 Bandwidth and the prefetcher
 
@@ -167,7 +167,7 @@ Statements are marked as **measured** (read from saved data), **inferred** (a me
 
 **Result (measured).** At default QoS, 4 to 18 threads lose 6.4 to 8.0% per thread while cycles per operation stay at 4.0 and the clock drops from about 4.57 GHz to between 4.23 and 4.28 GHz. At 36 threads each gets half a core and p99 rises 21x. With four or more threads, QoS `background` moves most work off the Super cores and lowers the clock. From 6 threads up, the background threads together occupy only 4.9 to 5.7 cores, however many are started.
 
-**Interpretation.** The loss up to 18 threads is a multi-core clock reduction, not scheduling overhead (**inferred** from unchanged cycles per operation). The ceiling near 6 cores suggests background threads are confined to about one cluster (**hypothesis**). Why a single background thread stays on a Super core but four do not is not explained by these data. H4c is **supported**. H2c is **partly supported**: the prediction of no more than 5% loss up to 6 threads failed.
+**Interpretation.** The loss up to 18 threads is a multi-core clock reduction, not scheduling overhead (**inferred** from unchanged cycles per operation). The ceiling near 6 cores suggests background threads are confined to about one cluster (**hypothesis**). A single background thread stays on a Super core, by both the counters and Instruments (Section 1); why four do not is not explained by these data. H4c is **supported**. H2c is **partly supported**: the prediction of no more than 5% loss up to 6 threads failed.
 
 ## 3.3 Under competing load
 
@@ -253,31 +253,37 @@ In cycles, the low-power policy B is within about 20% of H outside roughly 6 to 
 
 **What it reports (measured).** 7.97 ns at 1 GB, against 109 ns for the random chain (Figure 1). Even at 16 MB it reads 2.43 ns against 22.7 ns.
 
-**Diagnosis.** The disassembly shows the same dependent `ldr` loop for both layouts, so the compiler is not the cause. Only the data differ. A stride sweep over 1 GB (Table 11, Figure 9) shows that at 128, 256 and 512 B spacing the time per load doubles with the spacing, a constant 16.5 to 16.9 GB/s of address range: the benchmark was measuring a prefetched stream, not load latency. The expected fix, a larger stride, does not work. No tested spacing up to 64 KB comes close to the random chain.
+**Diagnosis.** The disassembly shows the same dependent `ldr` loop for both layouts, so the compiler is not the cause. Only the data differ. In a stride sweep over a 1 GB buffer, the time per load at 128, 256 and 512 B spacing doubles with the spacing, a constant 16.4 to 16.7 GB/s of address range, as a prefetched stream would. The expected fix is a larger stride. A larger stride also touches fewer lines (2 MB of lines at 64 KB spacing), so each spacing is compared with a random chain over exactly the same nodes (Table 11, Figure 9).
 
-<div class="cap tcap">Table 11. Sequentially linked chase over 1 GB at increasing node spacing (random single-cycle chase: 109 ns).</div>
+<div class="cap tcap">Table 11. Both visiting orders over the same nodes in a 1 GB buffer, by node spacing (median ns per load).</div>
 
 | Node spacing | 128 B | 256 B | 512 B | 1 KB | 2 KB | 4 KB | 16 KB | 64 KB |
 |---|---|---|---|---|---|---|---|---|
-| ns per load | 7.75 | 15.5 | 30.2 | 11 | 39.7 | 38.9 | 15 | 16.6 |
+| Lines touched | 1 GB | 512 MB | 256 MB | 128 MB | 64 MB | 32 MB | 8 MB | 2 MB |
+| Sequential order | 7.79 | 15.8 | 30.6 | 11 | 39.4 | 37.6 | 14.6 | 15.4 |
+| Random order | 109 | 110 | 109 | 109 | 109 | 109 | 109 | 77.7 |
+| Random / sequential | 14.0x | 6.9x | 3.6x | 9.9x | 2.8x | 2.9x | 7.5x | 5.0x |
 
-![Figure 9. The sequential chain stays far below the random chain at every constant stride.](../plots/ai_resilience_stride_diag.png){width=74%}
+![Figure 9. Sequential and random order over the same nodes. The sequential order is faster at every spacing tested.](../plots/ai_resilience_stride_diag.png){width=74%}
+
+**Result (measured).** The sequential order is 2.8 to 14 times faster than the random order at every spacing, so no tested stride removes the benefit of a predictable order. Prefetching is the likely source (**inferred**; no prefetch counter is available). H9a is **supported**. H9b, which expected less than a 2x difference at 16 KB and 64 KB, is **refuted** (7.5x and 5.0x). The random chain stays at DRAM latency at 16 KB spacing although its lines would fit in L2 by size. All its nodes share one in-page position, so cache-set conflicts are a likely reason (**hypothesis**; not tested here).
 
 **Correction.** A random single-cycle permutation (Sattolo's algorithm) gives the prefetcher no pattern and still visits every node exactly once. The AI-resilience prediction ("nearly flat, a few ns to 1 GB") was **partly supported**: the values stay under 10 ns but rise 12x from the L1 value.
 
-**Three further flaws found by auditing the first session's own results.** These were not planned.
+**Two further flaws found by auditing the first session's own results.** These were not planned.
 
 | Flawed design | Symptom | Correction and effect |
 |---|---|---|
 | Read kernels limited by their own work: four accumulator chains (sequential) and a random-number generator inside the loop (random) | L1 read stopped at 142 GB/s; "random" stayed near 94.1 GB/s from 16 KB to 16 MB, giving an 8 MB ratio of 1.2x | Eight accumulators and cheaper address generation: L1 211 GB/s, 8 MB ratio 1.7x |
-| TLB test with a regular offset inside each page | Penalty mixed translation with cache-set effects | Random in-page offsets: 13.4 ns becomes 7.2 ns |
 | "Super against Performance" using the background policy | Core type and clock changed together | Conditions H and B separate them (Section 4) |
+
+The same audit also called the regular TLB layout flawed because of cache-set effects. That was not demonstrated here and is withdrawn; Section 2.2 reports both layouts.
 
 # 6. Negative and failure cases
 
 **Thread QoS is not isolation.** Section 3.3: no thread QoS class changed the worker's CPU share under load. The control that sets QoS on the main thread after the workers have started, so that it never reaches them, gives the same numbers as the correct design (Table 8). A result-only check cannot catch that bug; reading the class back inside each worker can.
 
-**A scheduling experiment that measured the memory compressor.** The 36-thread DRAM chase fell to far below half the 18-thread rate and retired 184 instructions per load at default QoS, against 3.5 at 18 threads. Extra instructions inside a three-instruction loop mean the kernel was working in the timed region. A follow-up diagnostic, added after seeing this, varied the buffer size (Table 12).
+**A scheduling experiment that measured the memory compressor.** The 36-thread DRAM chase fell to far below half the 18-thread rate and retired a median of 184 instructions per load in the main run (default QoS; single thread repetitions 4 to 1,954), against 3.48 at 18 threads. Extra instructions inside a three-instruction loop mean the kernel was working in the timed region. A follow-up diagnostic, added after seeing this, varied the buffer size (Table 12).
 
 <div class="cap tcap">Table 12. Follow-up diagnostic for the 36-thread memory runs (medians of 3 invocations).</div>
 
@@ -288,6 +294,8 @@ In cycles, the low-power policy B is within about 20% of H outside roughly 6 to 
 | 36 | 64&nbsp;MB | 2.2&nbsp;GB | 3.63 | 4.43 | 0.05 |
 | 36 | 256&nbsp;MB | 9.0&nbsp;GB | 693 | 0.309 | 28.39 |
 
+The same 36-thread, 256 MB configuration gives 693 instructions per load here and 184 in the main run. These are separate runs of a result that depends on paging activity at the time (invocation medians here range from 672 to 1,011), so neither value is a property of the benchmark.
+
 With 36 threads and 64 MB each, instructions per load are normal and the per-thread rate is half the 18-thread rate, which is plain time slicing. At 256 MB each (9 GB in total), the system decompressed millions of pages during each invocation. The cause is memory pressure (**measured** as system paging activity; the host had about 22 GB of swap in use from other programs). The 36-thread DRAM points are excluded from every conclusion. The pointer buffers are mostly zeros, which probably makes them easy to compress (**hypothesis**).
 
 **Starvation.** Under load, `taskpolicy -b` completes work 57 times (compute) to 89 times (DRAM) slower than a default-QoS worker under the same load. A benchmark started that way can look hung, and its p99 comes from only 10 or 20 chunks.
@@ -296,14 +304,14 @@ With 36 threads and 64 MB each, instructions per load are normal and the per-thr
 
 # 7. Hypothesis scorecard
 
-Hypotheses are in `docs/HYPOTHESES.md`, committed before the data they predict. The round-1 QoS set (H2) was written after short pilot probes. The round-2 set (H4 to H8) was written after the first session's results and two earlier projects on this machine were known, so several are informed predictions.
+Hypotheses are in `docs/HYPOTHESES.md`, committed before the data they predict. The round-1 QoS set (H2) was written after short pilot probes. The round-2 set (H4 to H8) was written after the first session's results and two earlier projects on this machine were known, so several are informed predictions. H9 was written after the first draft of this report, before its control experiment.
 
 <div class="cap tcap">Table 13. Hypothesis scorecard.</div>
 
 | ID | Prediction | Verdict | Evidence |
 |---|---|---|---|
 | H1a | Latency plateaus for L1, L2, system cache, DRAM | Partly | L1 and DRAM yes; two L2 steps, no system-cache step |
-| H1b | TLB onset 256 to 1024 pages, at least 10 ns at 65,536 | Partly | Onset yes; 7.2 ns once cache-set effects are removed |
+| H1b | TLB onset 256 to 1024 pages, at least 10 ns at 65,536 | Partly | Onset yes; 13.4 ns (regular offsets), 7.2 ns (random) |
 | H1c | Sequential at least 3x random in L2 and DRAM; triad within 30% | Partly | DRAM yes; L2 1.7x; triad +38%; strides not retested |
 | AI | Sequential chase nearly flat | Partly | Under 10 ns to 2 GB, but not flat |
 | H2a | Idle thread QoS under 3% apart | Supported | 0.5% |
@@ -320,6 +328,8 @@ Hypotheses are in `docs/HYPOTHESES.md`, committed before the data they predict. 
 | H6a-c | L1 at least 200 GB/s; ratios 1.5x to 3x (L2), over 3x (DRAM) | Supported | 211 GB/s; 1.7x; 12.2x |
 | H7a-c | Interaction predictions | Supported | Section 4 |
 | H8 | First-session values reproduce within 10% | Supported | Largest difference 3.4% (Table 14) |
+| H9a | Same nodes, 128 B to 1 KB: random at least 2.5x sequential | Supported | At least 3.6x |
+| H9b | Same nodes, 16 and 64 KB: under 2x | Refuted | 7.5x and 5.0x |
 
 # 8. Limitations
 
@@ -327,7 +337,7 @@ Hypotheses are in `docs/HYPOTHESES.md`, committed before the data they predict. 
 - **No miss counters.** Cache and TLB boundaries and every statement about prefetching are inferred from timing.
 - **Private counter interface.** `thread_selfcounts` is undocumented and may change. It passed the known-answer tests and agrees with Instruments on this OS version only.
 - **One machine, one fixed permutation seed.** Variation between permutations and between machines was not measured.
-- **Host not idle in the laboratory sense.** Desktop applications were open and swap was heavily used; this broke the 36-thread memory runs and may add noise elsewhere.
+- **Host not idle.** Desktop applications and the AI coding session were open and swap was heavily used; this broke the 36-thread memory runs and may add noise elsewhere.
 - **Condition H depends on a trick.** Spinners keep the Super cores busy; they may also share the system-level cache and memory with the measured thread.
 - **p99 values** come from at most 200 chunks, and from 10 or 20 in the starved cases.
 
@@ -356,8 +366,8 @@ Raw data are in `data/raw/` (first session in `data/raw/session_20261006/`), pro
 
 - **Tool.** Claude Code (model Claude Sonnet 5.5), in two sessions: 6 October and 11 December 2026.
 - **What the AI did.** It wrote the benchmarks, tests, scripts and plots; designed the sweeps and wrote the hypotheses; ran every measurement and probe on the student's machine; analysed the data; and wrote this report and the repository documents.
-- **What the student supplied.** The assignment and task brief, the instruction to keep the two mechanisms, the choice to frame core types as Super against Performance (first session), and the machine, plugged in and left idle for the final run.
-- **Problems found in the AI's own work.** Arithmetic-limited bandwidth kernels, the regular TLB offsets and the core-type/clock confound (Section 5); a power check that looked for a setting name macOS 27 no longer uses; in the first session, an unsupported explanation in a code comment and an experiment started by accident and discarded.
-- **Where expectations were wrong.** One L2 plateau, a larger stride defeating the prefetcher, a larger TLB penalty, no thread-scaling loss up to 6 threads, and a split by core type at 8 to 16 MB with 18 threads.
+- **What the student supplied.** The assignment and task brief, the instruction to keep the two mechanisms, the choice to frame core types as Super against Performance (first session), a review of the first draft listing four problems (stride comparison, TLB explanation, placement cross-check, inconsistent statements), and the machine, plugged in for the final run with a request to leave it alone.
+- **Problems found in the AI's own work.** Arithmetic-limited bandwidth kernels and the core-type/clock confound (Section 5); in the first draft of this report, an unsupported cache-set explanation for the TLB layouts and a stride comparison across different line counts, both raised in review; a power check that looked for a setting name macOS 27 no longer uses; in the first session, an unsupported explanation in a code comment and an experiment started by accident and discarded.
+- **Where expectations were wrong.** One L2 plateau, a larger stride defeating the prefetcher, a larger TLB penalty with random offsets, little prefetch benefit at 16 and 64 KB spacing, no thread-scaling loss up to 6 threads, and a split by core type at 8 to 16 MB with 18 threads.
 - **Checks by the AI.** Known-answer tests, an independent placement cross-check with Instruments, replication of first-session values, regeneration of processed data from raw, and report numbers filled by script from the saved data.
 - **What the student independently tested or modified.** [TODO (student): describe what you ran, checked or changed yourself. The checklist in docs/AI_USE.md suggests items.]

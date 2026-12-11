@@ -63,7 +63,7 @@ static inline void *chase_run(void *start, uint64_t steps) {
 
 // One node in each 16 KB page, at a uniformly random 128 B line inside the page
 // (fixed seed), linked as a random single cycle. Used to measure translation
-// cost without the regular in-page offsets that add cache-set conflicts.
+// cost with random in-page offsets, to compare with the regular layout.
 // offs receives the node offsets; the chase starts at buf + offs[0].
 static inline size_t chase_build_paged_rand(char *buf, size_t pages, uint64_t seed, size_t *offs) {
     const size_t page = 16384, line = 128;

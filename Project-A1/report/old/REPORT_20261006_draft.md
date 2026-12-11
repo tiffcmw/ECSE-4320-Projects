@@ -1,4 +1,4 @@
-> **Superseded draft (2026-10-06 session).** Replaced by `report/ProjectA1_Report.pdf`. Some results below are artifacts that the report corrects (bandwidth kernels, TLB layout, core type and clock confound), and its plot links no longer match.
+> **Superseded draft (2026-10-06 session).** Replaced by `report/ProjectA1_Report.pdf`. Some results below are artifacts that the report corrects (bandwidth kernels, core type and clock confound), and its plot links no longer match.
 
 # Project A1: Cache/TLB Behavior, QoS Scheduling, and Their Interaction on Apple M5 Max
 

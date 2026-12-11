@@ -32,6 +32,7 @@ macOS has no `perf`, `taskset`, `numactl`, cgroups, hugetlbfs or transparent hug
 - Full profile: 3 rounds of 5 timed repetitions per point (15) unless stated; the sequential "before" chase uses 2 rounds, noise 3 invocations of 100 repetitions. Two warmup repetitions per invocation are discarded (one for the thread loops). Reported: median and interquartile range.
 - The machine is a laptop in normal desktop use: desktop applications were open (a few percent CPU each, see `data/env/`), and swap was heavily used.
 - `scripts/diag_mempressure.py` was added after the first full run to explain the 36-thread memory results (instructions per load far above 3). It is a diagnostic, not a pre-registered experiment.
+- The stride diagnostic compares sequential and random order over the same nodes at each spacing (H9). It was repeated this way after the first report draft.
 
 ## Validity checks
 

@@ -14,7 +14,7 @@ runlib.run_experiment("chase_random", "chase", cfgs, rounds=rounds)
 # E1b: same number of cache lines, three placements. packed = contiguous lines;
 # paged_regular = one node per 16 KB page at a regularly advancing in-page offset
 # (the round-1 layout, stride 16512); paged_rand = one node per page at a random
-# in-page offset (round 2: the translation penalty is paged_rand minus packed).
+# in-page offset (round 2). The two layouts give different costs; the cause is not known.
 cfgs = []
 for layout, stride, mode in (("packed", 128, "random"), ("paged_regular", 16512, "random"), ("paged_rand", 16384, "paged_rand")):
     for lg in range(4, 17, 2 if q else 1):

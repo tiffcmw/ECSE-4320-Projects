@@ -134,16 +134,23 @@ def mechanism1():
     V["old_ratio_8m"] = f"{o('read_seq', 8 * MB) / o('read_rand', 8 * MB):.1f}"
 
     diag = read("chase_diag")
-    d = lambda s: num(pick(diag, design="seq", stride=float(s))["median"])
-    V["diag_random"] = sig(pick(diag, design="random")["median"])
-    for s in (128, 256, 512, 1024, 2048, 4096, 16384, 65536):
-        V[f"diag_{s}"] = sig(d(s))
-    for s in (128, 256, 512):
-        V[f"diag_rate_{s}"] = f"{s / d(s):.1f}"
-    table("stride", "Table 11. Sequentially linked chase over 1 GB at increasing node spacing "
-          f"(random single-cycle chase: {V['diag_random']} ns).",
-          ["Node spacing"] + [size_label(x) for x in (128, 256, 512, 1024, 2048, 4096, 16384, 65536)],
-          [["ns per load"] + [sig(d(x)) for x in (128, 256, 512, 1024, 2048, 4096, 16384, 65536)]])
+    d = lambda s, design="seq": num(pick(diag, design=design, stride=float(s))["median"])
+    strides = (128, 256, 512, 1024, 2048, 4096, 16384, 65536)
+    for x in strides:
+        V[f"diag_{x}"], V[f"diag_rand_{x}"] = sig(d(x)), sig(d(x, "random"))
+    for x in (128, 256, 512):
+        V[f"diag_rate_{x}"] = f"{x / d(x):.1f}"
+    ratios = {x: d(x, "random") / d(x) for x in strides}
+    V["diag_ratio_min"], V["diag_ratio_max"] = f"{min(ratios.values()):.1f}", f"{max(ratios.values()):.0f}"
+    V["h9a_min"] = f"{min(ratios[x] for x in (128, 256, 512, 1024)):.1f}"
+    V["h9b_16k"], V["h9b_64k"] = f"{ratios[16384]:.1f}", f"{ratios[65536]:.1f}"
+    table("stride", "Table 11. Both visiting orders over the same nodes in a 1 GB buffer, by node spacing "
+          "(median ns per load).",
+          ["Node spacing"] + [size_label(x) for x in strides],
+          [["Lines touched"] + [size_label(GB // x * 128) for x in strides],
+           ["Sequential order"] + [sig(d(x)) for x in strides],
+           ["Random order"] + [sig(d(x, "random")) for x in strides],
+           ["Random / sequential"] + [f"{ratios[x]:.1f}x" for x in strides]])
 
 
 def mechanism2():
@@ -219,7 +226,10 @@ def mechanism2():
     V["mem_bg4_ns"] = f"{1000 / get(thr, 'mem', 'background', threads=4):.0f}"
     V["mem_bg1_ns"] = f"{1000 / get(thr, 'mem', 'none', 'clamp_background'):.0f}"
     for n in (18, 36):
-        V[f"mem_instr_{n}"] = sig(get(thr, "mem", threads=n, col="instr_per_unit"), 2)
+        V[f"mem_instr_{n}"] = sig(get(thr, "mem", threads=n, col="instr_per_unit"), 3)
+    qraw = [num(r["instr_per_unit"]) for r in analyze.load("qos")
+            if r["kind"] == "mem" and r["threads"] == "36" and r["qos_req"] == "default" and r["hog"] == "0"]
+    V["mem_instr_36_lo"], V["mem_instr_36_hi"] = f"{min(qraw):.0f}", f"{max(qraw):,.0f}"
 
     hog = [("Thread QoS interactive", "interactive", "plain", "inside"),
            ("Thread QoS default", "default", "plain", "inside"),
@@ -257,7 +267,12 @@ def mechanism2():
         with open(path) as f:
             probes += list(csv.DictReader(f))
     key = lambda w, q, n: [r for r in probes if r["wrap"] == w and r["qos"] == q and r["threads"] == n][-1]
-    V["xc_default"] = key("none", "default", "1")["super_share"]
+    def span(w, q, n):
+        v = sorted(float(r["super_share"]) for r in probes if r["wrap"] == w and r["qos"] == q and r["threads"] == n)
+        return f"{v[0]:.3f}" if v[0] == v[-1] else f"{v[0]:.3f} to {v[-1]:.3f}"
+
+    V["xc_default"] = span("none", "default", "1")
+    V["xc_bg1"] = span("none", "background", "1")
     V["xc_taskpolicy"] = key("/usr/sbin/taskpolicy -b", "none", "1")["super_share"]
     V["xc_bg4"] = key("none", "background", "4")["super_share"]
 
@@ -272,6 +287,8 @@ def mechanism2():
         V[f"mp_decomp_{threads}_{mb}"] = f"{m('decompressions') / 1e6:.2f}"
         rows.append([threads, f"{mb}&nbsp;MB", f"{int(threads) * int(mb) / 1024:.1f}&nbsp;GB", sig(m("instr_per_load")),
                      sig(m("munits_s_per_thread")), f"{m('decompressions') / 1e6:.2f}"])
+    inv = [num(r["instr_per_load"]) for r in pm if r["threads"] == "36" and r["mb_per_thread"] == "256"]
+    V["mp_instr_lo"], V["mp_instr_hi"] = f"{min(inv):,.0f}", f"{max(inv):,.0f}"
     table("pressure", "Table 12. Follow-up diagnostic for the 36-thread memory runs (medians of 3 invocations).",
           ["Threads", "Buffer per thread", "Total", "Instructions per load", "Rate per thread (M loads/s)",
            "System page decompressions per invocation (millions)"], rows)

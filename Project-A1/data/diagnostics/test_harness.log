@@ -21,8 +21,8 @@ ok:   read_seq and read_rand match scalar XOR, bytes=8388608
 ok:   triad known answer
 ok:   paged_rand single cycle
 ok:   paged verifier rejects self loop
-      add chain: 1.004 cycles/add, 4.58 GHz, super share 1.000
+      add chain: 1.001 cycles/add, 4.02 GHz, super share 1.000
 ok:   counters: dependent add costs 1 cycle (within 10%)
-      chase: 3.002 instructions/step, 3.013 cycles/step
+      chase: 3.001 instructions/step, 3.059 cycles/step
 ok:   counters: chase step is 3 instructions
 all tests passed
