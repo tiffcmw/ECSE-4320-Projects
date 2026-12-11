@@ -1,0 +1,286 @@
+Analysis of sampling bench (pid 30531) every 1 millisecond
+Process:         bench [30531]
+Path:            /Users/USER/*/bench
+Load Address:    0x1048fc000
+Identifier:      bench
+Version:         0
+Code Type:       ARM64
+Platform:        macOS
+Parent Process:  bash [30530]
+Target Type:     live task
+
+Date/Time:       2026-12-11 10:32:27.682 -0500
+Launch Time:     2026-12-11 10:32:27.639 -0500
+OS Version:      macOS 27.0.1 (26A434)
+Report Version:  7
+Analysis Tool:   /usr/bin/sample
+
+Physical footprint:         2944K
+Physical footprint (peak):  2944K
+Idle exit:                  untracked
+----
+
+Call graph:
+    1448 Thread_62274393   DispatchQueue_1: com.apple.main-thread  (serial)
+    + 1448 start  (in dyld) + 6688  [0x183a4fe80]
+    +   1371 main  (in bench) + 2072  [0x1048fce00]
+    +   ! 1371 usleep  (in libsystem_c.dylib) + 68  [0x183cbaf6c]
+    +   !   1371 nanosleep  (in libsystem_c.dylib) + 220  [0x183cbb054]
+    +   !     1371 __semwait_signal  (in libsystem_kernel.dylib) + 8  [0x183de4308]
+    +   77 main  (in bench) + 2032  [0x1048fcdd8]
+    +     77 usleep  (in libsystem_c.dylib) + 68  [0x183cbaf6c]
+    +       77 nanosleep  (in libsystem_c.dylib) + 220  [0x183cbb054]
+    +         77 __semwait_signal  (in libsystem_kernel.dylib) + 8  [0x183de4308]
+    1448 Thread_62274395
+    + 1448 thread_start  (in libsystem_pthread.dylib) + 8  [0x183e20cec]
+    +   1448 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x183e25d00]
+    +     935 run_mix  (in bench) + 1200  [0x1048fe228]
+    +     ! 644 ht_insert  (in bench) + 280  [0x1048fe7e8]
+    +     ! : 228 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 352,556,...  [0x183c42114,0x183c421e0,...]
+    +     ! : 119 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 376  [0x183c4212c]
+    +     ! : | 119 __ulock_wake  (in libsystem_kernel.dylib) + 8  [0x183de2bc8]
+    +     ! : 114 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 168  [0x183c4205c]
+    +     ! : | 114 __ulock_wait  (in libsystem_kernel.dylib) + 8  [0x183de2af4]
+    +     ! : 106 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 320,332,...  [0x183c40b8c,0x183c40b98,...]
+    +     ! : 57 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 324  [0x183c420f8]
+    +     ! : | 45 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 160  [0x183c42930]
+    +     ! : | + 45 _xzm_chunk_list_pop  (in libsystem_malloc.dylib) + 156,48,...  [0x183c43270,0x183c43204,...]
+    +     ! : | 7 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 340  [0x183c429e4]
+    +     ! : | + 7 _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 572,76,...  [0x183c426dc,0x183c424ec,...]
+    +     ! : | 5 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 244,0,...  [0x183c42984,0x183c42890,...]
+    +     ! : 7 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 248  [0x183c420ac]
+    +     ! : | 7 _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 376,76,...  [0x183c42618,0x183c424ec,...]
+    +     ! : 6 _malloc_zone_malloc  (in libsystem_malloc.dylib) + 80,120,...  [0x183c4c540,0x183c4c568,...]
+    +     ! : 5 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 92,288,...  [0x183c47864,0x183c47928,...]
+    +     ! : 1 DYLD-STUB$$malloc  (in bench) + 4  [0x1048ff1ec]
+    +     ! : 1 malloc  (in libsystem_malloc.dylib) + 8  [0x183c0dcf0]
+    +     ! 106 ht_insert  (in bench) + 244,272,...  [0x1048fe7c4,0x1048fe7e0,...]
+    +     ! 91 ht_insert  (in bench) + 204  [0x1048fe79c]
+    +     ! : 77 pthread_mutex_lock  (in libsystem_pthread.dylib) + 112,64,...  [0x183e20548,0x183e20518,...]
+    +     ! : 13 _pthread_mutex_firstfit_lock_slow  (in libsystem_pthread.dylib) + 216  [0x183e209b8]
+    +     ! : | 13 _pthread_mutex_firstfit_lock_wait  (in libsystem_pthread.dylib) + 84  [0x183e22f7c]
+    +     ! : |   13 __psynch_mutexwait  (in libsystem_kernel.dylib) + 8  [0x183de39dc]
+    +     ! : 1 DYLD-STUB$$pthread_mutex_lock  (in bench) + 4  [0x1048ff264]
+    +     ! 59 ht_insert  (in bench) + 364  [0x1048fe83c]
+    +     ! : 54 pthread_mutex_unlock  (in libsystem_pthread.dylib) + 104,20,...  [0x183e20a84,0x183e20a30,...]
+    +     ! : 4 _pthread_mutex_firstfit_unlock_slow  (in libsystem_pthread.dylib) + 220  [0x183e20c6c]
+    +     ! : | 4 _pthread_mutex_firstfit_wake  (in libsystem_pthread.dylib) + 28  [0x183e22fec]
+    +     ! : |   4 __psynch_mutexdrop  (in libsystem_kernel.dylib) + 8  [0x183de3ba8]
+    +     ! : 1 DYLD-STUB$$pthread_mutex_unlock  (in bench) + 4  [0x1048ff27c]
+    +     ! 32 ht_insert  (in bench) + 264  [0x1048fe7d8]
+    +     ! : 32 pthread_mutex_unlock  (in libsystem_pthread.dylib) + 104,32,...  [0x183e20a84,0x183e20a3c,...]
+    +     ! 2 pthread_mutex_lock  (in libsystem_pthread.dylib) + 136  [0x183e20560]
+    +     ! 1 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 804  [0x183c422d8]
+    +     407 run_mix  (in bench) + 1400  [0x1048fe2f0]
+    +     ! 141 ht_erase  (in bench) + 328  [0x1048febe4]
+    +     ! : 102 _xzm_free_main  (in libsystem_malloc.dylib) + 684,528,...  [0x183c49168,0x183c490cc,...]
+    +     ! : 34 _xzm_chunk_list_slot_push  (in libsystem_malloc.dylib) + 124  [0x183c45adc]
+    +     ! : | 34 _xzm_chunk_list_push  (in libsystem_malloc.dylib) + 96,104,...  [0x183c43190,0x183c43198,...]
+    +     ! : 2 _xzm_chunk_list_slot_push  (in libsystem_malloc.dylib) + 152,400  [0x183c45af8,0x183c45bf0]
+    +     ! : 1 DYLD-STUB$$free  (in bench) + 4  [0x1048ff1b0]
+    +     ! : 1 _free  (in libsystem_malloc.dylib) + 0  [0x183c4d110]
+    +     ! : 1 _xzm_chunk_list_push  (in libsystem_malloc.dylib) + 160  [0x183c431d0]
+    +     ! 116 ht_erase  (in bench) + 224,260,...  [0x1048feb7c,0x1048feba0,...]
+    +     ! 73 ht_erase  (in bench) + 184  [0x1048feb54]
+    +     ! : 52 pthread_mutex_lock  (in libsystem_pthread.dylib) + 112,72,...  [0x183e20548,0x183e20520,...]
+    +     ! : 19 _pthread_mutex_firstfit_lock_slow  (in libsystem_pthread.dylib) + 216  [0x183e209b8]
+    +     ! : | 19 _pthread_mutex_firstfit_lock_wait  (in libsystem_pthread.dylib) + 84  [0x183e22f7c]
+    +     ! : |   19 __psynch_mutexwait  (in libsystem_kernel.dylib) + 8  [0x183de39dc]
+    +     ! : 2 DYLD-STUB$$pthread_mutex_lock  (in bench) + 4  [0x1048ff264]
+    +     ! 64 ht_erase  (in bench) + 320  [0x1048febdc]
+    +     ! : 63 pthread_mutex_unlock  (in libsystem_pthread.dylib) + 104,72,...  [0x183e20a84,0x183e20a64,...]
+    +     ! : 1 DYLD-STUB$$pthread_mutex_unlock  (in bench) + 4  [0x1048ff27c]
+    +     ! 12 ht_erase  (in bench) + 276  [0x1048febb0]
+    +     ! : 12 pthread_mutex_unlock  (in libsystem_pthread.dylib) + 104,20,...  [0x183e20a84,0x183e20a30,...]
+    +     ! 1 _xzm_chunk_list_slot_push  (in libsystem_malloc.dylib) + 264  [0x183c45b68]
+    +     95 run_mix  (in bench) + 1396,1188,...  [0x1048fe2ec,0x1048fe21c,...]
+    +     6 ht_erase  (in bench) + 288,336  [0x1048febbc,0x1048febec]
+    +     5 ht_insert  (in bench) + 656,664  [0x1048fe960,0x1048fe968]
+    1448 Thread_62274396
+      1448 thread_start  (in libsystem_pthread.dylib) + 8  [0x183e20cec]
+        1448 _pthread_start  (in libsystem_pthread.dylib) + 136  [0x183e25d00]
+          784 run_mix  (in bench) + 1200  [0x1048fe228]
+          ! 453 ht_insert  (in bench) + 280  [0x1048fe7e8]
+          ! : 124 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 168  [0x183c4205c]
+          ! : | 124 __ulock_wait  (in libsystem_kernel.dylib) + 8  [0x183de2af4]
+          ! : 110 _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib) + 320,268,...  [0x183c40b8c,0x183c40b58,...]
+          ! : 77 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 388,288,...  [0x183c42138,0x183c420d4,...]
+          ! : 56 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 376  [0x183c4212c]
+          ! : | 56 __ulock_wake  (in libsystem_kernel.dylib) + 8  [0x183de2bc8]
+          ! : 43 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 324  [0x183c420f8]
+          ! : | 14 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 160  [0x183c42930]
+          ! : | + 14 _xzm_chunk_list_pop  (in libsystem_malloc.dylib) + 156,132,...  [0x183c43270,0x183c43258,...]
+          ! : | 14 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 72,136,...  [0x183c428d8,0x183c42918,...]
+          ! : | 12 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 340  [0x183c429e4]
+          ! : | + 12 _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 556,20,...  [0x183c426cc,0x183c424b4,...]
+          ! : | 2 _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 656  [0x183c42730]
+          ! : | 1 _xzm_chunk_list_pop  (in libsystem_malloc.dylib) + 216  [0x183c432ac]
+          ! : 17 <deduplicated_symbol>  (in libsystem_malloc.dylib) + 260,92,...  [0x183c4790c,0x183c47864,...]
+          ! : 11 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 248  [0x183c420ac]
+          ! : | 11 _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 376,176,...  [0x183c42618,0x183c42550,...]
+          ! : 7 _malloc_zone_malloc  (in libsystem_malloc.dylib) + 120,12,...  [0x183c4c568,0x183c4c4fc,...]
+          ! : 6 _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 1908,1888,...  [0x183c43004,0x183c42ff0,...]
+          ! : 2 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 260  [0x183c420b8]
+          ! :   2 _malloc_ulock_self_owner_value  (in libsystem_malloc.dylib) + 4,12  [0x183c42884,0x183c4288c]
+          ! 206 ht_insert  (in bench) + 244,272,...  [0x1048fe7c4,0x1048fe7e0,...]
+          ! 66 ht_insert  (in bench) + 204  [0x1048fe79c]
+          ! : 43 pthread_mutex_lock  (in libsystem_pthread.dylib) + 112,72,...  [0x183e20548,0x183e20520,...]
+          ! : 16 _pthread_mutex_firstfit_lock_slow  (in libsystem_pthread.dylib) + 216  [0x183e209b8]
+          ! : | 16 _pthread_mutex_firstfit_lock_wait  (in libsystem_pthread.dylib) + 84  [0x183e22f7c]
+          ! : |   16 __psynch_mutexwait  (in libsystem_kernel.dylib) + 8  [0x183de39dc]
+          ! : 5 DYLD-STUB$$pthread_mutex_lock  (in bench) + 4  [0x1048ff264]
+          ! : 2 _pthread_mutex_firstfit_lock_slow  (in libsystem_pthread.dylib) + 216  [0x183e209b8]
+          ! 35 ht_insert  (in bench) + 364  [0x1048fe83c]
+          ! : 20 pthread_mutex_unlock  (in libsystem_pthread.dylib) + 104,20,...  [0x183e20a84,0x183e20a30,...]
+          ! : 10 _pthread_mutex_firstfit_unlock_slow  (in libsystem_pthread.dylib) + 220  [0x183e20c6c]
+          ! : | 10 _pthread_mutex_firstfit_wake  (in libsystem_pthread.dylib) + 28  [0x183e22fec]
+          ! : |   10 __psynch_mutexdrop  (in libsystem_kernel.dylib) + 8  [0x183de3ba8]
+          ! : 5 DYLD-STUB$$pthread_mutex_unlock  (in bench) + 4  [0x1048ff27c]
+          ! 13 ht_insert  (in bench) + 264  [0x1048fe7d8]
+          ! : 13 pthread_mutex_unlock  (in libsystem_pthread.dylib) + 72,104,...  [0x183e20a64,0x183e20a84,...]
+          ! 9 _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib) + 820,816,...  [0x183c422e8,0x183c422e4,...]
+          ! 2 pthread_mutex_lock  (in libsystem_pthread.dylib) + 136  [0x183e20560]
+          445 run_mix  (in bench) + 1400  [0x1048fe2f0]
+          ! 255 ht_erase  (in bench) + 224,260,...  [0x1048feb7c,0x1048feba0,...]
+          ! 103 ht_erase  (in bench) + 328  [0x1048febe4]
+          ! : 67 _xzm_free_main  (in libsystem_malloc.dylib) + 528,508,...  [0x183c490cc,0x183c490b8,...]
+          ! : 18 _xzm_chunk_list_slot_push  (in libsystem_malloc.dylib) + 124  [0x183c45adc]
+          ! : | 18 _xzm_chunk_list_push  (in libsystem_malloc.dylib) + 96,48,...  [0x183c43190,0x183c43160,...]
+          ! : 9 _xzm_chunk_list_slot_push  (in libsystem_malloc.dylib) + 144,200,...  [0x183c45af0,0x183c45b28,...]
+          ! : 8 _free  (in libsystem_malloc.dylib) + 0,28,...  [0x183c4d110,0x183c4d12c,...]
+          ! : 1 free  (in libsystem_malloc.dylib) + 0  [0x183c0e6f0]
+          ! 58 ht_erase  (in bench) + 184  [0x1048feb54]
+          ! : 36 pthread_mutex_lock  (in libsystem_pthread.dylib) + 112,108,...  [0x183e20548,0x183e20544,...]
+          ! : 15 _pthread_mutex_firstfit_lock_slow  (in libsystem_pthread.dylib) + 216  [0x183e209b8]
+          ! : | 15 _pthread_mutex_firstfit_lock_wait  (in libsystem_pthread.dylib) + 84  [0x183e22f7c]
+          ! : |   15 __psynch_mutexwait  (in libsystem_kernel.dylib) + 8  [0x183de39dc]
+          ! : 6 DYLD-STUB$$pthread_mutex_lock  (in bench) + 4  [0x1048ff264]
+          ! : 1 _pthread_mutex_firstfit_lock_slow  (in libsystem_pthread.dylib) + 196  [0x183e209a4]
+          ! 10 ht_erase  (in bench) + 320  [0x1048febdc]
+          ! : 8 pthread_mutex_unlock  (in libsystem_pthread.dylib) + 104,72,...  [0x183e20a84,0x183e20a64,...]
+          ! : 1 DYLD-STUB$$pthread_mutex_unlock  (in bench) + 4  [0x1048ff27c]
+          ! : 1 _pthread_mutex_firstfit_unlock_slow  (in libsystem_pthread.dylib) + 220  [0x183e20c6c]
+          ! :   1 _pthread_mutex_firstfit_wake  (in libsystem_pthread.dylib) + 28  [0x183e22fec]
+          ! :     1 __psynch_mutexdrop  (in libsystem_kernel.dylib) + 8  [0x183de3ba8]
+          ! 6 _xzm_chunk_list_slot_push  (in libsystem_malloc.dylib) + 264,272  [0x183c45b68,0x183c45b70]
+          ! 6 ht_erase  (in bench) + 276  [0x1048febb0]
+          ! : 6 pthread_mutex_unlock  (in libsystem_pthread.dylib) + 72,104,...  [0x183e20a64,0x183e20a84,...]
+          ! 4 _xzm_free_main  (in libsystem_malloc.dylib) + 1064,1008,...  [0x183c492e4,0x183c492ac,...]
+          ! 3 pthread_mutex_lock  (in libsystem_pthread.dylib) + 136  [0x183e20560]
+          191 run_mix  (in bench) + 1396,1188,...  [0x1048fe2ec,0x1048fe21c,...]
+          17 ht_insert  (in bench) + 656,664,...  [0x1048fe960,0x1048fe968,...]
+          11 ht_erase  (in bench) + 340,288,...  [0x1048febf0,0x1048febbc,...]
+
+Total number in stack (recursive counted multiple, when >=5):
+        8       pthread_mutex_unlock  (in libsystem_pthread.dylib) + 0  [0x183e20a1c]
+        7       pthread_mutex_lock  (in libsystem_pthread.dylib) + 0  [0x183e204d8]
+        5       _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib) + 0  [0x183c424a0]
+
+Sort by top of stack, same collapsed (when >= 5):
+        __semwait_signal  (in libsystem_kernel.dylib)        1448
+        ht_erase  (in bench)        388
+        ht_insert  (in bench)        334
+        _xzm_xzone_malloc_freelist_outlined  (in libsystem_malloc.dylib)        315
+        run_mix  (in bench)        286
+        __ulock_wait  (in libsystem_kernel.dylib)        238
+        _xzm_xzone_malloc_tiny  (in libsystem_malloc.dylib)        216
+        pthread_mutex_lock  (in libsystem_pthread.dylib)        215
+        pthread_mutex_unlock  (in libsystem_pthread.dylib)        208
+        __ulock_wake  (in libsystem_kernel.dylib)        175
+        _xzm_free_main  (in libsystem_malloc.dylib)        173
+        __psynch_mutexwait  (in libsystem_kernel.dylib)        63
+        _xzm_chunk_list_pop  (in libsystem_malloc.dylib)        60
+        _xzm_chunk_list_push  (in libsystem_malloc.dylib)        53
+        _xzm_xzone_malloc_from_freelist_chunk  (in libsystem_malloc.dylib)        39
+        _xzm_xzone_find_and_malloc_from_freelist_chunk  (in libsystem_malloc.dylib)        25
+        <deduplicated_symbol>  (in libsystem_malloc.dylib)        22
+        _xzm_chunk_list_slot_push  (in libsystem_malloc.dylib)        18
+        __psynch_mutexdrop  (in libsystem_kernel.dylib)        15
+        DYLD-STUB$$pthread_mutex_lock  (in bench)        14
+        _malloc_zone_malloc  (in libsystem_malloc.dylib)        13
+        _free  (in libsystem_malloc.dylib)        9
+        DYLD-STUB$$pthread_mutex_unlock  (in bench)        8
+
+Binary Images:
+       0x1048fc000 -        0x1048ff6ab +bench (0) <A7944E01-E366-38C5-B0AB-CD2BECCFB436> /Users/*/bench
+       0x18399c000 -        0x1839eb5f7  libobjc.A.dylib (973.1) <C0680DF6-9900-3C29-A071-95A031686EF8> /usr/lib/libobjc.A.dylib
+       0x1839ec000 -        0x1839f623f  libsharedcache.dylib (0) <BBF95357-BEBF-3D89-8900-2BBB14A667C5> /usr/lib/libsharedcache.dylib
+       0x1839f7000 -        0x183a1dd3b  libdyld.dylib (27062) <62863BCA-DD60-3D32-A9DB-89099BA6F3D7> /usr/lib/system/libdyld.dylib
+       0x183a1e000 -        0x183add6e3  dyld (1.0.0 - 27062) <D341DDCB-7969-3A9C-8E03-0CF4751398A9> /usr/lib/dyld
+       0x183ade000 -        0x183ae101f  libsystem_blocks.dylib (98.1) <6F304731-D95D-3501-B4AD-F2934F7F2446> /usr/lib/system/libsystem_blocks.dylib
+       0x183ae2000 -        0x183b370df  libxpc.dylib (3298.1.1) <0791121F-B5FC-3F84-BF04-115E86D2D882> /usr/lib/system/libxpc.dylib
+       0x183b38000 -        0x183b57c13  libsystem_trace.dylib (1966.1.1) <B48A8E3E-A12A-3342-8321-428B555E965E> /usr/lib/system/libsystem_trace.dylib
+       0x183b58000 -        0x183c0cf27  libcorecrypto.dylib (2109.0.22) <807AA6C9-5D8A-3CA5-B4CE-FACE5296EF6A> /usr/lib/system/libcorecrypto.dylib
+       0x183c0d000 -        0x183c62c5f  libsystem_malloc.dylib (886.0.8) <2339CB57-FE5A-3154-A206-A76059C749EB> /usr/lib/system/libsystem_malloc.dylib
+       0x183c63000 -        0x183ca919f  libdispatch.dylib (1605.0.2) <022BF08F-0B3A-3225-9E65-16D1553CE90D> /usr/lib/system/libdispatch.dylib
+       0x183caa000 -        0x183cacd2b  libsystem_featureflags.dylib (108) <20C1CAB2-1F13-3426-8146-9CAE9FF2A33D> /usr/lib/system/libsystem_featureflags.dylib
+       0x183cad000 -        0x183d2fca3  libsystem_c.dylib (1786.0.3) <FBA7B23E-AA60-3A90-9AA4-A7A2E0AD63EE> /usr/lib/system/libsystem_c.dylib
+       0x183d30000 -        0x183dc5033  libc++.1.dylib (2200.27) <1E9BA4AA-B5DA-3CF3-80AC-4B880049573F> /usr/lib/libc++.1.dylib
+       0x183dc6000 -        0x183ddfeff  libc++abi.dylib (2200.27) <A21743EE-6E1C-3E74-97EA-7AF793DE4BDF> /usr/lib/libc++abi.dylib
+       0x183de0000 -        0x183e1e9ab  libsystem_kernel.dylib (13432.1.9) <F63BF418-8F75-34A4-AAF1-8CAF2B9B6A05> /usr/lib/system/libsystem_kernel.dylib
+       0x183e1f000 -        0x183e2b91b  libsystem_pthread.dylib (553.0.1) <5A1828C3-CBC2-3B85-BD07-C8ED10021A41> /usr/lib/system/libsystem_pthread.dylib
+       0x183e2c000 -        0x183e354f3  libsystem_platform.dylib (402.0.1.0.1) <080E4444-A0FB-3913-9756-4E470015F32F> /usr/lib/system/libsystem_platform.dylib
+       0x183e36000 -        0x183e64903  libsystem_info.dylib (603) <BC387AEB-1CEF-3513-92D7-D7F913596711> /usr/lib/system/libsystem_info.dylib
+       0x187f8e000 -        0x187f97b13  libsystem_darwin.dylib (1786.0.3) <4E66C888-993C-3E6A-A8DA-A949C01C5B67> /usr/lib/system/libsystem_darwin.dylib
+       0x1883e8000 -        0x1883f9b8b  libsystem_notify.dylib (368) <58FD36D8-37A7-311C-80F2-8E64DD8710CF> /usr/lib/system/libsystem_notify.dylib
+       0x18a545000 -        0x18a55fd93  libsystem_networkextension.dylib (2340.1.2) <22E1D190-486F-324F-ABA4-F36AB841BFE9> /usr/lib/system/libsystem_networkextension.dylib
+       0x18a5ed000 -        0x18a604247  libsystem_asl.dylib (409) <B4D449B7-A821-3A9A-8019-E917B291F10A> /usr/lib/system/libsystem_asl.dylib
+       0x18b598000 -        0x18b598f2f  libobjcMsgSend.dylib (973.1) <41179EDE-DC97-3BBE-8848-6400D12C1436> /usr/lib/objc/libobjcMsgSend.dylib
+       0x18c6e4000 -        0x18c6ebedf  libsystem_symptoms.dylib (2394.0.4) <60EE7884-9F4E-3184-A6AC-FA40A7A0297D> /usr/lib/system/libsystem_symptoms.dylib
+       0x190a7c000 -        0x190ab6aeb  libsystem_containermanager.dylib (833.0.8.0.1) <08A57205-555D-3792-8931-9D5B585AF326> /usr/lib/system/libsystem_containermanager.dylib
+       0x1920cf000 -        0x1920d3317  libsystem_configuration.dylib (1446) <F3EB66A7-7A24-3AE5-B6E8-9A37BB00F119> /usr/lib/system/libsystem_configuration.dylib
+       0x1920d4000 -        0x1920dae03  libsystem_sandbox.dylib (3051.0.52) <1E892B56-092E-3832-BDE3-DCE356D7A4FA> /usr/lib/system/libsystem_sandbox.dylib
+       0x193598000 -        0x193598f2f  libobjcMsgSend1.dylib (973.1) <B40D9B2A-E1EE-37ED-8004-711A1F263DE1> /usr/lib/objc/libobjcMsgSend1.dylib
+       0x193cb8000 -        0x193cbaf93  libquarantine.dylib (217.0.4) <7FD4AE22-86EF-382B-83F5-ADF9336C1160> /usr/lib/system/libquarantine.dylib
+       0x1943ca000 -        0x1943d01e7  libsystem_coreservices.dylib (203) <57248E07-11A5-3857-918E-4A3A63B69FE8> /usr/lib/system/libsystem_coreservices.dylib
+       0x194992000 -        0x1949cfb27  libsystem_m.dylib (3326.0.1) <A3FB340F-3ED5-30F4-8B64-9D5860F64D35> /usr/lib/system/libsystem_m.dylib
+       0x1949d1000 -        0x1949d44f7  libmacho.dylib (27062) <50DEADEC-3E99-3519-AFC3-4A3FEB3F14C3> /usr/lib/system/libmacho.dylib
+       0x1949ee000 -        0x1949fa707  libcommonCrypto.dylib (600041) <41C99F45-C5E6-39DB-B1F2-A1BEA9D242A4> /usr/lib/system/libcommonCrypto.dylib
+       0x1949fb000 -        0x194a04c87  libunwind.dylib (2200.5) <3070AB81-B082-39E8-8A00-EF88DDE9AC47> /usr/lib/system/libunwind.dylib
+       0x194a0c000 -        0x194a167eb  libcopyfile.dylib (260.0.3) <72D95AF9-BF5E-3A84-81A6-BCC5BDB99857> /usr/lib/system/libcopyfile.dylib
+       0x194a17000 -        0x194a1a8bf  libcompiler_rt.dylib (103.4) <DFB5CE7F-A36E-36AA-BECE-1392D3D43607> /usr/lib/system/libcompiler_rt.dylib
+       0x194a1b000 -        0x194a20077  libsystem_collections.dylib (1786.0.3) <1E8022D4-5A37-3A7A-8936-603E6FA88358> /usr/lib/system/libsystem_collections.dylib
+       0x194a21000 -        0x194a23f1f  libsystem_secinit.dylib (182) <DE037464-4C5D-3E96-A33F-2A4557CC6A20> /usr/lib/system/libsystem_secinit.dylib
+       0x194a24000 -        0x194a2697f  libremovefile.dylib (96) <E6E6DFCF-6B2C-3F30-A59D-816CAB1190CE> /usr/lib/system/libremovefile.dylib
+       0x194a27000 -        0x194a27e27  libkeymgr.dylib (31) <5EC997EF-3ADA-360B-9FCD-5F940C83FA4E> /usr/lib/system/libkeymgr.dylib
+       0x194a28000 -        0x194a30af7  libsystem_dnssd.dylib (3111.0.5.0.1) <DE22096F-1E5B-3D6E-8164-771582DD6391> /usr/lib/system/libsystem_dnssd.dylib
+       0x194a31000 -        0x194a35f1b  libcache.dylib (95) <80BAE197-E285-3F6E-A1EE-B77FE37D7E5D> /usr/lib/system/libcache.dylib
+       0x194a36000 -        0x194a378f3  libSystem.B.dylib (1359) <4FDC9AA6-B344-37FE-B8C6-A4C94A038F57> /usr/lib/libSystem.B.dylib
+       0x19b598000 -        0x19b598f2f  libobjcMsgSend2.dylib (973.1) <BD27A84B-C9AE-3282-BBEA-3B6119837B5A> /usr/lib/objc/libobjcMsgSend2.dylib
+       0x1a3598000 -        0x1a3598f2f  libobjcMsgSend3.dylib (973.1) <C0860D68-DDFC-3BD7-8B06-DB0645CBBED4> /usr/lib/objc/libobjcMsgSend3.dylib
+       0x1ab598000 -        0x1ab598f2f  libobjcMsgSend4.dylib (973.1) <A6153BF5-622B-3B01-81B6-F64A365EF613> /usr/lib/objc/libobjcMsgSend4.dylib
+       0x1b3598000 -        0x1b3598f2f  libobjcMsgSend5.dylib (973.1) <3913A71C-B29A-3AEA-820B-BEC40AC1861A> /usr/lib/objc/libobjcMsgSend5.dylib
+       0x1bb598000 -        0x1bb598f2f  libobjcMsgSend6.dylib (973.1) <9BC523A3-E167-3F6C-8CAE-0F3EBA671791> /usr/lib/objc/libobjcMsgSend6.dylib
+       0x1c3598000 -        0x1c3598f2f  libobjcMsgSend7.dylib (973.1) <248B7BCE-5B4C-34C7-A340-43D5228628C5> /usr/lib/objc/libobjcMsgSend7.dylib
+       0x1cb598000 -        0x1cb598f2f  libobjcMsgSend8.dylib (973.1) <3E041BAD-A8E8-3069-B741-78CD1A45B176> /usr/lib/objc/libobjcMsgSend8.dylib
+       0x1d3598000 -        0x1d3598f2f  libobjcMsgSend9.dylib (973.1) <34A67969-21A0-39D6-BB81-8FDA5A2409DB> /usr/lib/objc/libobjcMsgSend9.dylib
+       0x1db598000 -        0x1db598f2f  libobjcMsgSend10.dylib (973.1) <678186C0-8EAD-3B35-8CBB-00285B41E4A0> /usr/lib/objc/libobjcMsgSend10.dylib
+       0x1e3598000 -        0x1e3598f2f  libobjcMsgSend11.dylib (973.1) <E05CB08C-E956-36FA-8967-AE8E346A8D2C> /usr/lib/objc/libobjcMsgSend11.dylib
+       0x20b598000 -        0x20b598f2f  libobjcMsgSend12.dylib (973.1) <10AB03AA-FF1F-3FDC-9DFB-BFC40042C501> /usr/lib/objc/libobjcMsgSend12.dylib
+       0x213598000 -        0x213598f2f  libobjcMsgSend13.dylib (973.1) <ABF53427-FA6F-3D0D-8F9D-7AD795CA5C92> /usr/lib/objc/libobjcMsgSend13.dylib
+       0x21b598000 -        0x21b598f2f  libobjcMsgSend14.dylib (973.1) <9A844C46-A6DA-34D4-8EBF-2AD775C30684> /usr/lib/objc/libobjcMsgSend14.dylib
+       0x223598000 -        0x223598f2f  libobjcMsgSend15.dylib (973.1) <7C995666-2B2D-3284-AA0A-EBF7C922838E> /usr/lib/objc/libobjcMsgSend15.dylib
+       0x22b598000 -        0x22b598f2f  libobjcMsgSend16.dylib (973.1) <B6C0E14B-53AE-3E22-9ED5-1729C49F46F2> /usr/lib/objc/libobjcMsgSend16.dylib
+       0x233598000 -        0x233598f2f  libobjcMsgSend17.dylib (973.1) <07B4CF85-251B-301B-832B-20B315A59E19> /usr/lib/objc/libobjcMsgSend17.dylib
+       0x23b598000 -        0x23b598f2f  libobjcMsgSend18.dylib (973.1) <43E575B7-04DB-3999-A633-1A3B638BA6E3> /usr/lib/objc/libobjcMsgSend18.dylib
+       0x243598000 -        0x243598f2f  libobjcMsgSend19.dylib (973.1) <736F4D85-76F7-3B28-8D87-C07E8F7A0EF4> /usr/lib/objc/libobjcMsgSend19.dylib
+       0x24b598000 -        0x24b598f2f  libobjcMsgSend20.dylib (973.1) <74E67C8B-6BCA-3184-A18E-A97F370052C6> /usr/lib/objc/libobjcMsgSend20.dylib
+       0x253598000 -        0x253598f2f  libobjcMsgSend21.dylib (973.1) <CC0D732F-98E7-3888-9E15-70984DA2FB04> /usr/lib/objc/libobjcMsgSend21.dylib
+       0x25b598000 -        0x25b598f2f  libobjcMsgSend22.dylib (973.1) <85A60286-5DE3-32BA-B18C-2A498B065C88> /usr/lib/objc/libobjcMsgSend22.dylib
+       0x263598000 -        0x263598f2f  libobjcMsgSend23.dylib (973.1) <5452A0D2-6B19-39BE-ADDD-80B7BCDE3A98> /usr/lib/objc/libobjcMsgSend23.dylib
+       0x26b598000 -        0x26b598f2f  libobjcMsgSend24.dylib (973.1) <94BBF2D6-722B-350D-8557-4D25A8E8D53A> /usr/lib/objc/libobjcMsgSend24.dylib
+       0x273598000 -        0x273598f2f  libobjcMsgSend25.dylib (973.1) <35481387-5A8E-3AE4-86A6-94CEB3CC8726> /usr/lib/objc/libobjcMsgSend25.dylib
+       0x28b598000 -        0x28b598f2f  libobjcMsgSend26.dylib (973.1) <9E0C8664-E7F4-39D1-AAFC-BD92B255E4E8> /usr/lib/objc/libobjcMsgSend26.dylib
+       0x293598000 -        0x293598f2f  libobjcMsgSend27.dylib (973.1) <FD424935-55A9-3650-955A-EED3441A1D19> /usr/lib/objc/libobjcMsgSend27.dylib
+       0x29b598000 -        0x29b598f2f  libobjcMsgSend28.dylib (973.1) <09BA7B97-7DF7-3C7F-932A-B6847662FC49> /usr/lib/objc/libobjcMsgSend28.dylib
+       0x2a3598000 -        0x2a3598f2f  libobjcMsgSend29.dylib (973.1) <36D5BA3F-2139-30B0-8558-556764BE9813> /usr/lib/objc/libobjcMsgSend29.dylib
+       0x2ab598000 -        0x2ab598f2f  libobjcMsgSend30.dylib (973.1) <9F05564A-9D12-372C-98FC-E9F0E6BE4F04> /usr/lib/objc/libobjcMsgSend30.dylib
+       0x2b02b2000 -        0x2b02b8fe5  libRosetta.dylib (385) <E359944B-D230-33F9-A04E-0C3B17C3326E> /usr/lib/libRosetta.dylib
+       0x2b0ca1000 -        0x2b0ca475b  libsystem_darwindirectory.dylib (129.0.1) <61264923-2AA5-3658-B8C4-550C71E9D4B3> /usr/lib/system/libsystem_darwindirectory.dylib
+       0x2b0ca5000 -        0x2b0cafd9b  libsystem_eligibility.dylib (446.1.3) <EDDE8E9C-A2CF-3931-BBB3-321CB852EB30> /usr/lib/system/libsystem_eligibility.dylib
+       0x2b0cb0000 -        0x2b0cb942b  libsystem_sanitizers.dylib (32) <7138ED99-7AA0-34EA-B35B-20EF6ADB1EED> /usr/lib/system/libsystem_sanitizers.dylib
+       0x2b0cba000 -        0x2b0cbaa13  libsystem_trial.dylib (511) <6AE48824-EC44-3A8C-B501-BE57DBE892E7> /usr/lib/system/libsystem_trial.dylib
+       0x2b3598000 -        0x2b3598f2f  libobjcMsgSend31.dylib (973.1) <0985E20F-78C3-3466-A2B2-DBB95F7104A3> /usr/lib/objc/libobjcMsgSend31.dylib
+       0x2bb598000 -        0x2bb598f2f  libobjcMsgSend32.dylib (973.1) <0D309D58-D576-3E5D-AD4B-6D55AB491702> /usr/lib/objc/libobjcMsgSend32.dylib
+       0x2c3598000 -        0x2c3598f2f  libobjcMsgSend33.dylib (973.1) <346E0484-48FA-369B-8A64-93B5F5341CFE> /usr/lib/objc/libobjcMsgSend33.dylib
+       0x2cb598000 -        0x2cb598f2f  libobjcMsgSend34.dylib (973.1) <6A31F809-BCBE-3E01-A367-E91FDACCE324> /usr/lib/objc/libobjcMsgSend34.dylib

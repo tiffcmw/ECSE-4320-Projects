@@ -1,0 +1,43 @@
+bug,build,run,outcome,failed_checks
+stale_bucket,tsan,0,race reported,
+stale_bucket,plain,1,crashed,
+stale_bucket,plain,2,crashed,
+stale_bucket,plain,3,crashed,
+stale_bucket,plain,4,crashed,
+stale_bucket,plain,5,crashed,
+stale_bucket,plain,6,crashed,
+stale_bucket,plain,7,crashed,
+stale_bucket,plain,8,crashed,
+stale_bucket,plain,9,crashed,
+stale_bucket,plain,10,crashed,
+stale_bucket,plain,11,crashed,
+stale_bucket,plain,12,crashed,
+stale_bucket,plain,13,failed checks,1246
+stale_bucket,plain,14,crashed,
+stale_bucket,plain,15,crashed,
+stale_bucket,plain,16,crashed,
+stale_bucket,plain,17,crashed,
+stale_bucket,plain,18,crashed,
+stale_bucket,plain,19,crashed,
+stale_bucket,plain,20,crashed,
+size_race,tsan,0,race reported,
+size_race,plain,1,failed checks,1989103
+size_race,plain,2,failed checks,2507608
+size_race,plain,3,failed checks,2572693
+size_race,plain,4,failed checks,2820512
+size_race,plain,5,failed checks,2902878
+size_race,plain,6,failed checks,1990544
+size_race,plain,7,failed checks,2040532
+size_race,plain,8,failed checks,2183852
+size_race,plain,9,failed checks,2370343
+size_race,plain,10,failed checks,2692487
+size_race,plain,11,failed checks,2635638
+size_race,plain,12,failed checks,2408932
+size_race,plain,13,failed checks,2340306
+size_race,plain,14,failed checks,2493851
+size_race,plain,15,failed checks,2751314
+size_race,plain,16,failed checks,2667784
+size_race,plain,17,failed checks,2746284
+size_race,plain,18,failed checks,2185816
+size_race,plain,19,failed checks,2900597
+size_race,plain,20,failed checks,2279388

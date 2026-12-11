@@ -1,0 +1,14 @@
+Instruments check, 2026-12-11, after the measurement session (no report number comes from it).
+
+xcode-select points at /Library/Developer/CommandLineTools, so `xcrun --find xctrace` fails there.
+With DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer: xctrace version 16.0 (17F113).
+
+Command (output trace not kept in the repository):
+  xctrace record --template 'CPU Counters' --time-limit 30s --output a4.trace --launch -- \
+    build/bench exp=tput wl=mixed locks=1024 n=16384 threads=8 dur=1000
+
+Result: the recording completed. Its table of contents shows counting-mode="bottleneck
+bottlenecks EL0" (user level), with legend: Cycles; Instruction Delivery, Discarded and
+Instruction Processing bottlenecks; Useful. A mode named l1d_miss_sampling is listed among the
+available modes but was not selected; it was not configured in the Instruments app.
+No cache-miss or coherence counts were collected.

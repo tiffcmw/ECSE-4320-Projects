@@ -1,0 +1,4 @@
+$ stress_asan 3 20000
+exit 0, sanitizer reports 0
+108 multithreaded runs, 561 resizes during them, 17207604 checks, 0 failures
+all tests passed

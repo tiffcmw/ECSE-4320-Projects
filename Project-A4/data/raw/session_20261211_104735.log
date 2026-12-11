@@ -1,0 +1,11 @@
+2026-12-11T10:47:35 start load=10.79,10.86 Now drawing from 'AC Power' swap: total = 29696.00M  used = 28514.38M  free = 1181.62M  (encrypted)
+2026-12-11T10:51:35 scaling: 840 runs in 240 s load=8.26
+2026-12-11T10:52:20 insert: 240 runs in 45 s load=7.48
+2026-12-11T10:53:08 latency: 162 runs in 48 s load=7.45
+2026-12-11T10:54:30 stripes: 280 runs in 82 s load=10.37
+2026-12-11T10:55:51 fs: 300 runs in 80 s load=8.56
+2026-12-11T10:56:29 padding: 144 runs in 38 s load=11.18
+2026-12-11T10:56:57 sizecount: 108 runs in 29 s load=10.55
+2026-12-11T10:57:10 growth: 90 runs in 12 s load=10.28
+2026-12-11T10:59:27 alloc: 480 runs in 137 s load=5.84
+2026-12-11T10:59:27 end load=5.84,7.82 Now drawing from 'AC Power' swap: total = 29696.00M  used = 28338.38M  free = 1357.62M  (encrypted)

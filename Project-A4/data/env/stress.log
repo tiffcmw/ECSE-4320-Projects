@@ -1,0 +1,4 @@
+$ stress 10 40000
+exit 0, sanitizer reports 0
+360 multithreaded runs, 1952 resizes during them, 106654499 checks, 0 failures
+all tests passed

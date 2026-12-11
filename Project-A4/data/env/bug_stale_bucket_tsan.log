@@ -1,0 +1,31 @@
+exit -6
+==================
+WARNING: ThreadSanitizer: data race (pid=49770)
+  Read of size 8 at 0x00010dd04000 by thread T2:
+    #0 ht_insert htable.c:152 (bug_stale_bucket_tsan:arm64+0x100003130)
+    #1 run_disjoint stress.c:35 (bug_stale_bucket_tsan:arm64+0x100001d94)
+
+  Previous write of size 8 at 0x00010dd04000 by thread T1 (mutexes: write M0):
+    #0 ht_insert htable.c:181 (bug_stale_bucket_tsan:arm64+0x1000034c4)
+    #1 run_disjoint stress.c:35 (bug_stale_bucket_tsan:arm64+0x100001d94)
+
+  Location is heap block of size 256 at 0x00010dd04000 allocated by main thread:
+    #0 posix_memalign <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x67e34)
+    #1 ht_create htable.c:103 (bug_stale_bucket_tsan:arm64+0x100002d34)
+    #2 main stress.c:243 (bug_stale_bucket_tsan:arm64+0x100000c58)
+
+  Mutex M0 (0x00010dd0c000) created at:
+    #0 pthread_mutex_init <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x352ec)
+    #1 ht_create htable.c:112 (bug_stale_bucket_tsan:arm64+0x100002ec4)
+    #2 main stress.c:243 (bug_stale_bucket_tsan:arm64+0x100000c58)
+
+  Thread T2 (tid=62400363, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main stress.c:243 (bug_stale_bucket_tsan:arm64+0x100000d68)
+
+  Thread T1 (tid=62400362, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main stress.c:243 (bug_stale_bucket_tsan:arm64+0x100000d68)
+
+SUMMARY: ThreadSanitizer: data race htable.c:152 in ht_insert
+==================

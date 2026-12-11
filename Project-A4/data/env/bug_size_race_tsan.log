@@ -1,0 +1,26 @@
+exit -6
+==================
+WARNING: ThreadSanitizer: data race (pid=49819)
+  Write of size 8 at 0x00010db04100 by thread T2:
+    #0 ht_insert htable.c:179 (bug_size_race_tsan:arm64+0x10000335c)
+    #1 run_disjoint stress.c:35 (bug_size_race_tsan:arm64+0x100001d94)
+
+  Previous write of size 8 at 0x00010db04100 by thread T1:
+    #0 ht_insert htable.c:179 (bug_size_race_tsan:arm64+0x10000335c)
+    #1 run_disjoint stress.c:35 (bug_size_race_tsan:arm64+0x100001d94)
+
+  Location is heap block of size 384 at 0x00010db04000 allocated by main thread:
+    #0 posix_memalign <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x67e34)
+    #1 ht_create htable.c:103 (bug_size_race_tsan:arm64+0x100002d34)
+    #2 main stress.c:243 (bug_size_race_tsan:arm64+0x100000c58)
+
+  Thread T2 (tid=62401389, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main stress.c:243 (bug_size_race_tsan:arm64+0x100000d68)
+
+  Thread T1 (tid=62401388, running) created by main thread at:
+    #0 pthread_create <null> (libclang_rt.tsan_osx_dynamic.dylib:arm64e+0x33834)
+    #1 main stress.c:243 (bug_size_race_tsan:arm64+0x100000d68)
+
+SUMMARY: ThreadSanitizer: data race htable.c:179 in ht_insert
+==================
