@@ -49,3 +49,46 @@ Facts used from `ENVIRONMENT.md`: Super core L1D 128 KB, L2 16 MB; Performance c
 **Design.** Pointer-chase latency vs working set (E1a sizes) and bandwidth for three conditions: (S) plain process, observed on Super cores; (P) `taskpolicy -c background`, observed on Performance cores (but also a low-power policy, a confound); (18T) 18 plain threads, each with its own buffer, which lands threads on both tiers at default policy and is analyzed per thread by throughput signature. A fourth condition keeps `-c utility` (observed on Super) as a control for the clamp mechanism itself.
 
 **Predictions (the original hypothesis, adapted).** H3: the Performance-to-Super ratio is smallest for L1-resident compute and widens when the working set exceeds the Performance L2 (8 MB) but not the Super L2 (16 MB), producing a ratio peak between 8 MB and 16 MB. Pilot-informed caveat: the pilots show a 3x slowdown for both compute and DRAM under policy (P), which suggests the ratio is nearly constant (a frequency effect), in which case H3 will be refuted for (P). For (18T), I predict that per-thread latency at 128 KB to 256 KB (above Performance L1D 64 KB, within Super L1D 128 KB) and at 8 to 16 MB splits into two groups, because the cache sizes differ by tier.
+
+## Round 2 (2026-12-11): written before any round-2 code was run
+
+**Disclosure.** These were written after reading all 2026-10-06 data (macOS 26.5.2) and the Project 1 and 2 reports on the same machine, so several are informed predictions, not blind ones. Each says what it leans on. No round-2 benchmark, counter reading or placement probe had been run when this section was committed; only the existing code was rebuilt and spot-run (1 GB random chase, about 109 ns) to audit it. Nothing above this line was edited. The machine is now on macOS 27.0.1.
+
+**Why a second round.** The audit found: (1) the bandwidth kernels were limited by their own arithmetic in cache (4 accumulator chains in `read_seq`; the random number generator in `read_rand`); (2) the TLB layout used regular in-page offsets, which Project 2 showed adds cache-set effects; (3) the interaction compared Super cores against Performance cores under a low-power policy, so core tier and clock were confounded; (4) no per-measurement counters.
+
+**New instrument.** Per-thread instructions, cycles and CPU time for each performance level, read with `thread_selfcounts` (a private, undocumented macOS interface). It must pass known-answer checks before it is used: a dependent add chain costs 1.0 cycles per add (within 10%); a chase step is 3 instructions.
+
+### H4. Mechanism 2 seen through counters (leans on Oct 6 and Project 1)
+
+- H4a. A plain single thread runs at least 95% of its cycles on perflevel0 (Super) at 4.3 to 4.7 GHz.
+- H4b. Under `taskpolicy -b` or `-c background` less than 5% of cycles are on perflevel0 and the effective clock is 1.0 to 1.8 GHz. Cycles per multiply-add stay within 15% of the plain value, so the 3.3x slowdown is mostly clock.
+- H4c. Thread QoS `background` with 4 or more threads puts less than 50% of the cycles on perflevel0, at a lower mean clock than QoS `default`.
+- H4d. Thread QoS `default` and `background` under the 36-thread hog have CPU shares within 0.05 of each other (replicates H2d).
+
+### H5. TLB penalty with random in-page offsets (leans on Project 2, about 7 ns)
+
+- The translation penalty (one line per page at a random in-page offset, minus packed lines) at 65536 pages is 4 to 12 ns, smaller than the 18.5 ns of the old layout. Onset stays between 256 and 1024 pages.
+- Expected failure mode: at small page counts the two layouts differ by less than the noise floor.
+
+### H6. Bandwidth with kernels that are not arithmetic-limited
+
+Both kernels now read every 16 B of each 128 B line, once per pass, in either sequential or random line order, so they move the same bytes and must produce the same checksum.
+
+- H6a. Single-thread L1 sequential read is at least 200 GB/s (old kernel: 146).
+- H6b. Sequential over random at 8 MB (L2) is 1.5x to 3x (old, flawed: 1.2x).
+- H6c. Sequential over random at 1 GB is at least 3x.
+- Expected failure mode: the random-order kernel is limited by address generation in L1, so L1 values for it are not interpreted if they fall below the sequential ones by a constant factor at every in-L1 size.
+
+### H7. Interaction, with core tier separated from the low-power policy (main new test)
+
+Conditions: **S** plain thread (Super, full clock). **H** thread at QoS utility while a separate process runs interactive-QoS compute spinners that occupy the Super cores (intended: Performance core, full clock, no low-power policy). **B** `taskpolicy -c background` (Performance core, low-power policy). A repetition counts for H or B only if at most 5% of its cycles were on perflevel0, and for S only if at least 95% were. The spinner count is chosen by a placement-only pilot that looks at counter shares and not at latency.
+
+- H7a. For working sets up to 32 KB (inside both L1D caches), latency in core cycles is within 25% across S, H and B. H/S in ns is at most 1.25. B/S in ns is 2.5 to 4.5 and matches the clock ratio within 25%.
+- H7b. H/S in ns is at least 3 somewhere in 96 KB to 128 KB (above the 64 KB Performance L1D, within the 128 KB Super L1D) and at least 3 somewhere in 8 MB to 12 MB (above the 8 MB Performance L2, within the 16 MB Super L2).
+- H7c. In DRAM (256 MB and above) H/S in ns is at most 1.3, while B/S stays at least 2.5 (Oct 6: 3.2 to 3.4, so the second half is not blind).
+- Reading if H7 holds: where a thread is scheduled changes latency little inside both caches or in DRAM, and a lot when the working set fits one tier's cache and not the other's.
+- Expected failure modes: the scheduler rotates the measured thread back onto a Super core (such repetitions are rejected and counted); no spinner count gives stable placement, in which case H is reported as not measurable; spinners lower the Performance clock or share the system-level cache.
+
+### H8. Replication across the OS upgrade
+
+On macOS 27.0.1 the Oct 6 headline values reproduce within 10%: L1 latency 0.66 ns, random chase at 1 GB 110 ns, sequential chase at 1 GB 7.8 ns, background-policy compute slowdown 3.3x.
