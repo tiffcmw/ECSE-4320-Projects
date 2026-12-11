@@ -7,7 +7,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf build
 ./scripts/build.sh
-./build/test_harness
+OUT=.; [ "${QUICK:-0}" = 1 ] && OUT=quick
+mkdir -p "$OUT/data/diagnostics"
+./build/test_harness | tee "$OUT/data/diagnostics/test_harness.log"
 ./scripts/disasm.sh
 python3 scripts/capture_env.py before
 ./scripts/run_noise.sh
@@ -15,6 +17,8 @@ python3 scripts/capture_env.py before
 ./scripts/run_mech2.sh
 ./scripts/run_interaction.sh
 (cd scripts && caffeinate -dimsu python3 exp_chase_diag.py)
+# added after the first full run: why 36-thread memory runs retire far more instructions
+(cd scripts && caffeinate -dimsu python3 diag_mempressure.py)
 python3 scripts/capture_env.py after
 ./scripts/make_plots.sh
 echo "done"

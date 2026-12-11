@@ -1,3 +1,5 @@
+> **Historical (2026-10-06 session).** Kept as a record. Superseded numbers and claims are corrected in the report; do not cite this file.
+
 # Phase 4 working notes (interaction: core tier x working set)
 
 Data: `data/raw/inter_latency_*.csv`, `inter_bw_*.csv`, `inter_18t_*.csv`; processed `data/processed/inter_*.csv`; plots `plots/inter_latency_tier`, `inter_bandwidth_tier`, `inter_18threads`. 0 throttled rows; 11 faulted rows excluded. Placement: S and U observed 100% Super, P observed 100% Performance (`data/raw/coretype_*`, Phase 3 probes).

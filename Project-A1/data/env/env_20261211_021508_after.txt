@@ -1,0 +1,116 @@
+captured 2026-12-11T02:15:08-05:00
+build flags: -O2 -std=c17 -Wall -Wextra -mcpu=native -pthread
+
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.0.1
+BuildVersion:		26A434
+
+$ uname -srm
+Darwin 27.0.0 arm64
+
+$ sysctl hw.model machdep.cpu.brand_string hw.physicalcpu hw.logicalcpu hw.memsize hw.pagesize hw.cachelinesize hw.tbfrequency
+hw.model: Mac17,6
+machdep.cpu.brand_string: Apple M5 Max
+hw.physicalcpu: 18
+hw.logicalcpu: 18
+hw.memsize: 38654705664
+hw.pagesize: 16384
+hw.cachelinesize: 128
+hw.tbfrequency: 24000000
+
+$ sysctl hw.nperflevels hw.perflevel0 hw.perflevel1
+hw.nperflevels: 2
+hw.perflevel0.physicalcpu: 6
+hw.perflevel0.physicalcpu_max: 6
+hw.perflevel0.logicalcpu: 6
+hw.perflevel0.logicalcpu_max: 6
+hw.perflevel0.l1icachesize: 196608
+hw.perflevel0.l1dcachesize: 131072
+hw.perflevel0.l2cachesize: 16777216
+hw.perflevel0.cpusperl2: 6
+hw.perflevel0.name: Super
+hw.perflevel1.physicalcpu: 12
+hw.perflevel1.physicalcpu_max: 12
+hw.perflevel1.logicalcpu: 12
+hw.perflevel1.logicalcpu_max: 12
+hw.perflevel1.l1icachesize: 131072
+hw.perflevel1.l1dcachesize: 65536
+hw.perflevel1.l2cachesize: 8388608
+hw.perflevel1.cpusperl2: 6
+hw.perflevel1.name: Performance
+
+$ ioreg -l -p IODeviceTree | grep -E '"cluster-type"|"logical-cpu-id"'
+    | |     "logical-cpu-id" = 0
+    | |     "cluster-type" = <"M">
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 1
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 2
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 3
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 4
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 5
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 6
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 7
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 8
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 9
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 10
+    | |     "cluster-type" = <"M">
+    | |     "logical-cpu-id" = 11
+    | |     "cluster-type" = <"P">
+    | |     "logical-cpu-id" = 12
+    | |     "cluster-type" = <"P">
+    | |     "logical-cpu-id" = 13
+    | |     "cluster-type" = <"P">
+    | |     "logical-cpu-id" = 14
+    | |     "cluster-type" = <"P">
+    | |     "logical-cpu-id" = 15
+    | |     "cluster-type" = <"P">
+    | |     "logical-cpu-id" = 16
+    |       "cluster-type" = <"P">
+    |       "logical-cpu-id" = 17
+
+$ clang --version
+Apple clang version 21.0.0 (clang-2100.1.1.101)
+Target: arm64-apple-darwin27.0.0
+Thread model: posix
+InstalledDir: /Library/Developer/CommandLineTools/usr/bin
+
+$ python3 --version
+Python 3.13.15
+
+$ python3 -c 'import numpy, matplotlib; print("numpy", numpy.__version__, "matplotlib", matplotlib.__version__)'
+numpy 2.5.4 matplotlib 3.11.2
+
+$ pmset -g batt
+Now drawing from 'AC Power'
+ -InternalBattery-0 (id=36110435)	85%; AC attached; not charging present: true
+
+$ pmset -g | grep -E 'powermode|lowpowermode'
+ powermode            0
+
+$ pmset -g therm
+Note: No thermal warning level has been recorded
+Note: No performance warning level has been recorded
+Note: No CPU power status has been recorded
+
+$ uptime
+ 2:15  up 54 days, 15:23, 1 user, load averages: 9.99 10.06 11.46
+
+$ ps -Ao pcpu,comm -r | head -8 | sed -E 's#/.*/##'
+ %CPU COMM
+ 37.0 syspolicyd
+ 18.3 trustd
+  5.8 coreaudiod
+  2.6 amfid
+  1.6 claude bg-spare
+  1.5 Google Chrome Helper (Aperitif)
+  1.3 Google Chrome Helper (Aperitif Renderer)

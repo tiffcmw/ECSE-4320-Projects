@@ -37,7 +37,7 @@ def mark(ax):
 
 def latency():
     c = curves("inter_latency", "ns_per_load")
-    fig = pl.new_ax()[0]; fig.clf(); fig.set_size_inches(11, 8)
+    fig = pl.new_ax()[0]; fig.clf(); fig.set_size_inches(9, 7)
     (a1, a2), (a3, a4) = fig.subplots(2, 2)
     base = {int(r["bytes"]): r for r in c[("S",)]}
     for cond in ("S", "U", "H", "B"):
@@ -67,13 +67,13 @@ def latency():
 
 def bandwidth():
     c = curves("inter_bw", "gbps", extra=("kernel_cfg",))
-    fig = pl.new_ax()[0]; fig.clf(); axs = fig.subplots(1, 2); fig.set_size_inches(11, 4.2)
+    fig = pl.new_ax()[0]; fig.clf(); axs = fig.subplots(1, 2); fig.set_size_inches(9, 3.7)
     for ax, k in zip(axs, ("read_seq", "read_rand")):
         for cond in ("S", "H", "B"):
             rs = c.get((cond, k), [])
             if rs:
                 pl.band(ax, pl.col(rs, "bytes"), pl.col(rs, "median"), pl.col(rs, "q1"), pl.col(rs, "q3"), LAB[cond], COL[cond])
-        fmt(ax); ax.set_yscale("log"); ax.set_xlabel("Working set (bytes)"); ax.set_ylabel("Bandwidth (GB/s)")
+        fmt(ax); ax.set_xticks([16 * 1024 * 8 ** k for k in range(6)]); ax.set_yscale("log"); ax.set_xlabel("Working set (bytes)"); ax.set_ylabel("Bandwidth (GB/s)")
         ax.set_title({"read_seq": "Sequential line order", "read_rand": "Random line order"}[k]); ax.legend(fontsize=7)
     pl.save(fig, "inter_bandwidth_tier")
 

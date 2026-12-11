@@ -1,3 +1,5 @@
+> **Historical (2026-10-06 session).** Kept as a record. Superseded numbers and claims are corrected in the report; do not cite this file.
+
 # Plan
 
 Hardware: Apple M5 Max, 6 Super + 12 Performance cores (see `ENVIRONMENT.md`). The assignment's "P vs E" wording is mapped to **Super vs Performance** (user-approved in Phase 0).

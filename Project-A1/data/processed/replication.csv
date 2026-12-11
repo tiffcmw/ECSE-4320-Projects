@@ -1,0 +1,7 @@
+metric,oct06_macos26.5.2,current,difference_pct
+"L1 random chase, 4 KB (ns)",0.6555,0.6556,0.0
+"random chase, 1 GB (ns)",110.5,108.7,-1.6
+"sequential chase, 1 GB (ns)",7.79,7.973,2.3
+"compute, plain, 1 thread (M/s)",1142,1142,-0.0
+"compute, taskpolicy -b (M/s)",343.5,355.3,3.4
+background slowdown (x),3.325,3.215,-3.3

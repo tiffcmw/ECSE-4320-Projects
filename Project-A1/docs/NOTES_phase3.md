@@ -1,3 +1,5 @@
+> **Historical (2026-10-06 session).** Kept as a record. Superseded numbers and claims are corrected in the report; do not cite this file.
+
 # Phase 3 working notes (Mechanism 2 results, source for REPORT.md)
 
 Data: `data/raw/qos_20261006_070002.csv` (84 configs x 3 shuffled rounds x 5 reps, 0 throttled), placement probes `data/raw/coretype_20261006_0716*.csv`, `..._0717*.csv` and the post-run N=4 probe (newest `coretype_*`). Processed: `data/processed/qos_*.csv`. Plots: `plots/mech2_idle_qos_policy`, `mech2_threads`, `mech2_contention`.

@@ -1,3 +1,5 @@
+> **Historical (2026-10-06 session).** Kept as a record. Superseded numbers and claims are corrected in the report; do not cite this file.
+
 # Phase 2 working notes (Mechanism 1 results, source for REPORT.md)
 
 Data: `data/raw/chase_naive_*.csv`, `chase_random_*.csv`, `chase_tlb_*.csv`, `bw_*.csv`; processed medians in `data/processed/`. Plots: `plots/mech1_*.png`. Default-QoS process, observed on a Super core in the Phase 1 xctrace trial. 0 throttled rows. 11 of 585 random-chase rows had timed page faults (1 to 1582) and are excluded and counted in `n_faulted`.

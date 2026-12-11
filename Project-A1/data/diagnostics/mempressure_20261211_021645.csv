@@ -1,0 +1,13 @@
+round,threads,mb_per_thread,total_gb,instr_per_load,munits_s_per_thread,cpu_over_wall,swap_used_mb_before,decompressions,compressions,swapins,swapouts,power_thermal
+0,36,256,9.00,1010.56,0.245,0.196,22546.25,31727509,32483549,3683,8992,AC;noLPM;no_thermal_events
+0,18,64,1.12,3.63,8.678,0.969,22614.75,64679,0,555,0,AC;noLPM;no_thermal_events
+0,36,64,2.25,3.60,4.469,0.499,22614.75,47680,0,0,0,AC;noLPM;no_thermal_events
+0,18,256,4.50,3.63,8.432,0.979,22614.75,38075,0,12,0,AC;noLPM;no_thermal_events
+1,36,256,9.00,671.52,0.309,0.209,22614.75,28390325,28795678,492,9292,AC;noLPM;no_thermal_events
+1,18,256,4.50,3.55,8.410,0.978,22751.94,108452,0,52,0,AC;noLPM;no_thermal_events
+1,18,64,1.12,3.53,8.834,0.983,22751.94,40280,0,0,0,AC;noLPM;no_thermal_events
+1,36,64,2.25,3.63,4.402,0.490,22751.94,54911,0,40,0,AC;noLPM;no_thermal_events
+2,18,64,1.12,3.56,8.805,0.977,22751.94,8851,0,0,0,AC;noLPM;no_thermal_events
+2,36,64,2.25,3.67,4.435,0.494,22751.94,5266,0,4,0,AC;noLPM;no_thermal_events
+2,18,256,4.50,3.59,8.446,0.977,22751.94,8823,0,4,0,AC;noLPM;no_thermal_events
+2,36,256,9.00,693.14,0.524,0.216,22751.94,21359549,21850131,391,17500,AC;noLPM;no_thermal_events

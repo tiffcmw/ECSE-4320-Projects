@@ -32,7 +32,7 @@ def latency_plots():
 
 def tlb_plot():
     rows = series("chase_tlb", "ns_per_load", ["layout", "n_nodes"])
-    fig = pl.new_ax()[0]; fig.clf(); fig.set_size_inches(11, 4.4)
+    fig = pl.new_ax()[0]; fig.clf(); fig.set_size_inches(9, 3.8)
     a1, a2 = fig.subplots(1, 2)
     med = {}
     for ci, (layout, lab) in enumerate((("packed", "packed lines"), ("paged_regular", "1 line per page, regular offsets (round 1)"),

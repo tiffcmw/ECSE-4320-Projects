@@ -1,3 +1,5 @@
+> **Superseded draft (2026-10-06 session).** Replaced by `report/ProjectA1_Report.pdf`. Some results below are artifacts that the report corrects (bandwidth kernels, TLB layout, core type and clock confound), and its plot links no longer match.
+
 # Project A1: Cache/TLB Behavior, QoS Scheduling, and Their Interaction on Apple M5 Max
 
 ECSE 4320/6320 Advanced Computer Systems. All data, scripts and plots are in this repository; every claim cites a plot (`plots/`), a processed table (`data/processed/`) or a raw file (`data/raw/`). Hypotheses were written before the corresponding data was collected (`docs/HYPOTHESES.md`, git history) and are marked **supported**, **partly supported** or **refuted** below.

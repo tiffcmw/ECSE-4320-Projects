@@ -55,7 +55,7 @@ def main():
 
     # E2b: N threads
     fig = pl.new_ax()[0]; fig.clf(); axs = fig.subplots(2, 2)
-    fig.set_size_inches(11, 7)
+    fig.set_size_inches(9, 6)
     for j, kind in enumerate(("compute", "mem")):
         for i, (tab, name, logy) in enumerate(((thr, "Per-thread throughput (M units/s)", False), (p99, "p99 chunk time (us)", True))):
             ax = axs[i][j]
@@ -121,7 +121,7 @@ def counters():
     for n in ("4", "12", "18", "36"):
         items += [(key("E2b", "default", threads=n), f"{n} threads default"), (key("E2b", "background", threads=n), f"{n} threads QoS bg")]
     items = [(k, l) for k, l in items if k in m]
-    fig = pl.new_ax()[0]; fig.clf(); fig.set_size_inches(11, 4.2)
+    fig = pl.new_ax()[0]; fig.clf(); fig.set_size_inches(9, 3.8)
     a1, a2 = fig.subplots(1, 2)
     xs = range(len(items))
     cols = [pl.COLORS[1] if ("bg" in l or "-b" in l) else pl.COLORS[0] for _, l in items]

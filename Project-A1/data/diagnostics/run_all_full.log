@@ -1,0 +1,242 @@
+built build/bw
+built build/chase
+built build/qos_loop
+built build/timer_noise
+built build/test_harness
+ok:   random single cycle bytes=4096 stride=128 n=32
+ok:   random single cycle bytes=65536 stride=128 n=512
+ok:   random single cycle bytes=65536 stride=16384 n=4
+ok:   random single cycle bytes=1048576 stride=128 n=8192
+ok:   random single cycle bytes=1048576 stride=16384 n=64
+ok:   random single cycle bytes=16777216 stride=128 n=131072
+ok:   random single cycle bytes=16777216 stride=16384 n=1024
+ok:   seq single cycle
+ok:   verifier rejects short cycle
+ok:   n steps returns to start
+ok:   n-1 steps does not return to start
+ok:   stats median/IQR known answer
+ok:   clock monotonic
+ok:   clock advances over work
+ok:   qos set/get utility
+ok:   qos set/get interactive
+ok:   read_seq and read_rand match scalar XOR, bytes=1024
+ok:   read_seq and read_rand match scalar XOR, bytes=16384
+ok:   read_seq and read_rand match scalar XOR, bytes=1048576
+ok:   read_seq and read_rand match scalar XOR, bytes=8388608
+ok:   triad known answer
+ok:   paged_rand single cycle
+ok:   paged verifier rejects self loop
+      add chain: 1.003 cycles/add, 3.60 GHz, super share 1.000
+ok:   counters: dependent add costs 1 cycle (within 10%)
+      chase: 3.004 instructions/step, 3.016 cycles/step
+ok:   counters: chase step is 3 instructions
+all tests passed
+wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/env/env_20261211_010910_before.txt
+[noise] 3/3 elapsed 6s
+[noise] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/noise_20261211_010910.csv
+[chase_naive] 10/78 elapsed 3s
+[chase_naive] 20/78 elapsed 8s
+[chase_naive] 30/78 elapsed 10s
+[chase_naive] 40/78 elapsed 13s
+[chase_naive] 50/78 elapsed 17s
+[chase_naive] 60/78 elapsed 19s
+[chase_naive] 70/78 elapsed 22s
+[chase_naive] 78/78 elapsed 26s
+[chase_naive] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/chase_naive_20261211_010916.csv
+[chase_random] 10/117 elapsed 21s
+[chase_random] 20/117 elapsed 56s
+[chase_random] 30/117 elapsed 67s
+[chase_random] 40/117 elapsed 96s
+[chase_random] 50/117 elapsed 125s
+[chase_random] 60/117 elapsed 141s
+[chase_random] 70/117 elapsed 157s
+[chase_random] 80/117 elapsed 190s
+[chase_random] 90/117 elapsed 211s
+[chase_random] 100/117 elapsed 235s
+[chase_random] 110/117 elapsed 253s
+[chase_random] 117/117 elapsed 282s
+[chase_random] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/chase_random_20261211_010942.csv
+[chase_tlb] 10/117 elapsed 4s
+[chase_tlb] 20/117 elapsed 9s
+[chase_tlb] 30/117 elapsed 13s
+[chase_tlb] 40/117 elapsed 17s
+[chase_tlb] 50/117 elapsed 21s
+[chase_tlb] 60/117 elapsed 24s
+[chase_tlb] 70/117 elapsed 27s
+[chase_tlb] 80/117 elapsed 32s
+[chase_tlb] 90/117 elapsed 36s
+[chase_tlb] 100/117 elapsed 41s
+[chase_tlb] 110/117 elapsed 44s
+[chase_tlb] 117/117 elapsed 47s
+[chase_tlb] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/chase_tlb_20261211_011424.csv
+[bw] 10/153 elapsed 3s
+[bw] 20/153 elapsed 5s
+[bw] 30/153 elapsed 7s
+[bw] 40/153 elapsed 9s
+[bw] 50/153 elapsed 11s
+[bw] 60/153 elapsed 12s
+[bw] 70/153 elapsed 15s
+[bw] 80/153 elapsed 17s
+[bw] 90/153 elapsed 19s
+[bw] 100/153 elapsed 21s
+[bw] 110/153 elapsed 23s
+[bw] 120/153 elapsed 25s
+[bw] 130/153 elapsed 27s
+[bw] 140/153 elapsed 29s
+[bw] 150/153 elapsed 32s
+[bw] 153/153 elapsed 32s
+[bw] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/bw_20261211_011511.csv
+[qos] 10/252 elapsed 170s
+[qos] 20/252 elapsed 274s
+[qos] 30/252 elapsed 343s
+[qos] 40/252 elapsed 401s
+[qos] 50/252 elapsed 441s
+[qos] 60/252 elapsed 489s
+[qos] 70/252 elapsed 525s
+[qos] 80/252 elapsed 556s
+[qos] 90/252 elapsed 642s
+[qos] 100/252 elapsed 691s
+[qos] 110/252 elapsed 769s
+[qos] 120/252 elapsed 909s
+[qos] 130/252 elapsed 1007s
+[qos] 140/252 elapsed 1069s
+[qos] 150/252 elapsed 1102s
+[qos] 160/252 elapsed 1163s
+[qos] 170/252 elapsed 1230s
+[qos] 180/252 elapsed 1336s
+[qos] 190/252 elapsed 1382s
+[qos] 200/252 elapsed 1428s
+[qos] 210/252 elapsed 1523s
+[qos] 220/252 elapsed 1723s
+[qos] 230/252 elapsed 1744s
+[qos] 240/252 elapsed 1800s
+[qos] 250/252 elapsed 1844s
+[qos] 252/252 elapsed 1851s
+[qos] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/qos_20261211_011544.csv
+plain                        default      threads=1 bg=0: Super   2951.6 ms, Performance      0.0 ms, Super share 1.000
+plain                        background   threads=1 bg=0: Super   2931.5 ms, Performance      0.0 ms, Super share 1.000
+wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/coretype_20261211_014635.csv
+/usr/sbin/taskpolicy -b      none         threads=1 bg=0: Super      1.3 ms, Performance   5571.2 ms, Super share 0.000
+wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/coretype_20261211_014710.csv
+plain                        default      threads=4 bg=0: Super  11986.7 ms, Performance      2.5 ms, Super share 1.000
+plain                        background   threads=4 bg=0: Super   9667.4 ms, Performance  26675.6 ms, Super share 0.266
+wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/coretype_20261211_014731.csv
+[inter_latency] 10/468 elapsed 22s
+[inter_latency] 20/468 elapsed 38s
+[inter_latency] 30/468 elapsed 59s
+[inter_latency] 40/468 elapsed 90s
+[inter_latency] 50/468 elapsed 114s
+[inter_latency] 60/468 elapsed 130s
+[inter_latency] 70/468 elapsed 139s
+[inter_latency] 80/468 elapsed 163s
+[inter_latency] 90/468 elapsed 175s
+[inter_latency] 100/468 elapsed 198s
+[inter_latency] 110/468 elapsed 210s
+[inter_latency] 120/468 elapsed 236s
+[inter_latency] 130/468 elapsed 255s
+[inter_latency] 140/468 elapsed 287s
+[inter_latency] 150/468 elapsed 303s
+[inter_latency] 160/468 elapsed 321s
+[inter_latency] 170/468 elapsed 346s
+[inter_latency] 180/468 elapsed 363s
+[inter_latency] 190/468 elapsed 383s
+[inter_latency] 200/468 elapsed 396s
+[inter_latency] 210/468 elapsed 429s
+[inter_latency] 220/468 elapsed 453s
+[inter_latency] 230/468 elapsed 481s
+[inter_latency] 240/468 elapsed 505s
+[inter_latency] 250/468 elapsed 526s
+[inter_latency] 260/468 elapsed 553s
+[inter_latency] 270/468 elapsed 579s
+[inter_latency] 280/468 elapsed 594s
+[inter_latency] 290/468 elapsed 609s
+[inter_latency] 300/468 elapsed 631s
+[inter_latency] 310/468 elapsed 641s
+[inter_latency] 320/468 elapsed 653s
+[inter_latency] 330/468 elapsed 678s
+[inter_latency] 340/468 elapsed 690s
+[inter_latency] 350/468 elapsed 712s
+[inter_latency] 360/468 elapsed 739s
+[inter_latency] 370/468 elapsed 766s
+[inter_latency] 380/468 elapsed 781s
+[inter_latency] 390/468 elapsed 823s
+[inter_latency] 400/468 elapsed 837s
+[inter_latency] 410/468 elapsed 864s
+[inter_latency] 420/468 elapsed 891s
+[inter_latency] 430/468 elapsed 907s
+[inter_latency] 440/468 elapsed 918s
+[inter_latency] 450/468 elapsed 1007s
+[inter_latency] 460/468 elapsed 1014s
+[inter_latency] 468/468 elapsed 1042s
+[inter_latency] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/inter_latency_20261211_014812.csv
+[inter_bw] 10/306 elapsed 17s
+[inter_bw] 20/306 elapsed 34s
+[inter_bw] 30/306 elapsed 50s
+[inter_bw] 40/306 elapsed 56s
+[inter_bw] 50/306 elapsed 70s
+[inter_bw] 60/306 elapsed 72s
+[inter_bw] 70/306 elapsed 88s
+[inter_bw] 80/306 elapsed 106s
+[inter_bw] 90/306 elapsed 114s
+[inter_bw] 100/306 elapsed 135s
+[inter_bw] 110/306 elapsed 143s
+[inter_bw] 120/306 elapsed 157s
+[inter_bw] 130/306 elapsed 177s
+[inter_bw] 140/306 elapsed 188s
+[inter_bw] 150/306 elapsed 199s
+[inter_bw] 160/306 elapsed 219s
+[inter_bw] 170/306 elapsed 235s
+[inter_bw] 180/306 elapsed 241s
+[inter_bw] 190/306 elapsed 249s
+[inter_bw] 200/306 elapsed 267s
+[inter_bw] 210/306 elapsed 281s
+[inter_bw] 220/306 elapsed 296s
+[inter_bw] 230/306 elapsed 307s
+[inter_bw] 240/306 elapsed 326s
+[inter_bw] 250/306 elapsed 334s
+[inter_bw] 260/306 elapsed 340s
+[inter_bw] 270/306 elapsed 356s
+[inter_bw] 280/306 elapsed 367s
+[inter_bw] 290/306 elapsed 377s
+[inter_bw] 300/306 elapsed 393s
+[inter_bw] 306/306 elapsed 406s
+[inter_bw] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/inter_bw_20261211_020534.csv
+[inter_18t] 10/99 elapsed 9s
+[inter_18t] 20/99 elapsed 20s
+[inter_18t] 30/99 elapsed 30s
+[inter_18t] 40/99 elapsed 47s
+[inter_18t] 50/99 elapsed 54s
+[inter_18t] 60/99 elapsed 70s
+[inter_18t] 70/99 elapsed 84s
+[inter_18t] 80/99 elapsed 94s
+[inter_18t] 90/99 elapsed 98s
+[inter_18t] 99/99 elapsed 111s
+[inter_18t] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/inter_18t_20261211_021221.csv
+[chase_diag] 10/27 elapsed 20s
+[chase_diag] 20/27 elapsed 40s
+[chase_diag] 27/27 elapsed 56s
+[chase_diag] wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/raw/chase_diag_20261211_021412.csv
+wrote /Users/tiffany/ECSE-4320-Projects/Project-A1/data/env/env_20261211_021508_after.txt
+{'metric': 'timer_granularity', 'unit': 'ns', 'min': np.float64(41.0), 'median': np.float64(41.0), 'max': np.float64(41.0), 'n_invocations': 3}
+{'metric': 'timer_overhead', 'unit': 'ns_per_call', 'min': np.float64(6.6), 'median': np.float64(6.69), 'max': np.float64(7.61), 'n_invocations': 3}
+{'metric': 'fixed_work_ns_per_iter_median', 'unit': 'ns', 'min': np.float64(0.8928), 'median': np.float64(0.9002), 'max': np.float64(0.9168), 'n_invocations': 3}
+{'metric': 'fixed_work_summary_iqr_over_median', 'unit': 'ratio', 'min': np.float64(0.02616), 'median': np.float64(0.03355), 'max': np.float64(0.04587), 'n_invocations': 3}
+saved mech1_latency_random
+saved mech1_latency_naive_vs_random
+saved mech1_tlb
+saved mech1_bandwidth
+saved mech2_idle_qos_policy
+saved mech2_threads
+saved mech2_contention
+saved mech2_placement_clock
+saved inter_latency_tier
+saved inter_bandwidth_tier
+saved inter_18threads
+saved ai_resilience_stride_diag
+{'metric': 'L1 random chase, 4 KB (ns)', 'oct06_macos26.5.2': '0.6555', 'current': '0.6556', 'difference_pct': '0.0'}
+{'metric': 'random chase, 1 GB (ns)', 'oct06_macos26.5.2': '110.5', 'current': '108.7', 'difference_pct': '-1.6'}
+{'metric': 'sequential chase, 1 GB (ns)', 'oct06_macos26.5.2': '7.79', 'current': '7.973', 'difference_pct': '2.3'}
+{'metric': 'compute, plain, 1 thread (M/s)', 'oct06_macos26.5.2': '1142', 'current': '1142', 'difference_pct': '-0.0'}
+{'metric': 'compute, taskpolicy -b (M/s)', 'oct06_macos26.5.2': '343.5', 'current': '355.3', 'difference_pct': '3.4'}
+{'metric': 'background slowdown (x)', 'oct06_macos26.5.2': '3.325', 'current': '3.215', 'difference_pct': '-3.3'}
+done

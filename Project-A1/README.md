@@ -1,66 +1,81 @@
-# Project A1: Advanced OS and CPU Feature Exploration
+# Project A1: cache/TLB behavior, QoS scheduling and their interaction on an Apple M5 Max (ECSE 4320/6320)
 
-ECSE 4320/6320 Advanced Computer Systems. Two mechanisms and one interaction on an Apple M5 Max (6 Super + 12 Performance cores, 16 KB pages, unified memory, macOS 26.5.2):
+## 1. Overview
 
-1. Cache and TLB behavior (pointer-chase latency vs working set and stride, bandwidth vs access pattern).
-2. Scheduling and isolation via thread QoS classes and process-level `taskpolicy`.
-3. Interaction: core tier (Super vs Performance) x working-set size.
+Track A, Project A1 (Advanced OS and CPU Feature Exploration), measured on an Apple M5 Max (6 Super + 12 Performance cores, 128 B lines, 16 KB pages, macOS 27.0.1, bare metal).
 
-The write-up is `report/REPORT.md`. The AI-use note, including the flawed-design incident and a student verification checklist, is `docs/AI_USE.md`.
+1. **Mechanism 1:** cache, TLB and prefetcher behavior.
+2. **Mechanism 2:** scheduling and isolation through thread QoS classes and `taskpolicy`.
+3. **Interaction:** scheduling placement (core type and clock) against working-set size.
 
-## Quick start
+## 2. Report
 
-Requirements: Apple Silicon Mac, Xcode command line tools (clang), Python 3 with numpy and matplotlib (no pandas). Optional: full Xcode, used only for the placement probes (`xctrace`, invoked through `DEVELOPER_DIR`, no system-wide change). No `sudo` is needed or used.
+[report/ProjectA1_Report.pdf](report/ProjectA1_Report.pdf). Section 5 is the AI-resilience checkpoint, Section 6 the failure cases, Section 7 the hypothesis scorecard, Appendix A the AI-use note (also [docs/AI_USE.md](docs/AI_USE.md)).
 
-Before running: plug in AC power, turn Low Power Mode off, close heavy applications. Do not touch the machine during a run; the harness records thermal state and flags disturbed runs.
-
-```
-./scripts/run_all.sh              # full profile, about 50 minutes, writes data/raw, data/processed, plots
-QUICK=1 ./scripts/run_all.sh      # reduced sweeps, same code paths, roughly 15 minutes
-```
-
-Individual steps (each can be run on its own after `./scripts/build.sh`):
+## 3. Layout
 
 ```
-./scripts/build.sh                # clang -O2 -std=c17 -mcpu=native, builds build/*
-./build/test_harness              # correctness tests (single-cycle chase, stats, clock, QoS)
-./scripts/run_noise.sh            # E0 timer and noise floor
-./scripts/run_mech1.sh            # E1: naive chase (AI-resilience before), random chase, TLB, bandwidth
-./scripts/run_mech2.sh            # E2: QoS, process policy, threads, contention, placement probes
-./scripts/run_interaction.sh      # E3: core tier x working set
-(cd scripts && python3 exp_chase_diag.py)   # AI-resilience diagnosis (stride sweep)
-./scripts/make_plots.sh           # processed CSVs and all plots from the newest raw files
+Project-A1/
+  report/           final PDF; old/ holds the superseded first-session draft
+  report_src/       REPORT.template.md (text) and REPORT.md (filled by scripts/build_report.py)
+  src/              benchmarks: chase.c, bw.c, qos_loop.c, timer_noise.c and headers
+  tests/            test_harness.c (correctness and counter known-answer tests)
+  scripts/          build, run, experiment definitions (exp_*.py), analysis, plots, report build
+  data/raw/         one CSV per experiment run; session_20261006/ is the earlier session
+  data/processed/   medians, quartiles and counts per configuration
+  data/env/         environment captured before and after the full run
+  data/diagnostics/ test log, run log, disassembly, memory-pressure diagnostic
+  plots/            PNG and PDF figures
+  docs/             HYPOTHESES.md, METHODOLOGY.md, ENVIRONMENT.md, AI_USE.md; PLAN.md and NOTES_* are historical
 ```
 
-Plots and processed tables always use the newest `data/raw/<prefix>_*.csv`. The committed raw files are the data behind the report; re-running adds new timestamped files next to them.
+## 4. Requirements
 
-## Repository map
+- Apple Silicon Mac. The report numbers need an M5 Max to reproduce; other chips run the code but have different caches and core types.
+- Xcode command line tools (clang). Python 3 with numpy and matplotlib. No `sudo`.
+- Optional: full Xcode, for the `xctrace` placement cross-check (`SKIP_XCTRACE=1` skips it).
+- For the PDF only: pandoc and Google Chrome (Calibri is used if Microsoft Office is installed).
 
-| Path | Content |
-|---|---|
-| `report/REPORT.md` | Final narrative with embedded plots, verdict per hypothesis |
-| `docs/PLAN.md` | Experiment plan, parameter ranges, runtime estimates |
-| `docs/HYPOTHESES.md` | Hypotheses written before each phase's data (see git history) |
-| `docs/ENVIRONMENT.md` | Detected hardware, OS, tools, capabilities and limits |
-| `docs/METHODOLOGY.md` | Timing, noise control, validity checks, counters available |
-| `docs/AI_USE.md` | AI-use note, flawed-design incident, student verification log |
-| `docs/NOTES_phase{2,3,4}.md` | Working notes with the numbers the report cites |
-| `src/` | C harness: `platform.h` (clock, QoS), `harness.h` (stats, RNG), `chase_core.h`, `chase.c`, `bw.c`, `qos_loop.c`, `timer_noise.c` |
-| `scripts/` | `build.sh`, `run_*.sh`, `exp_*.py` (experiment definitions), `runlib.py` (randomized order, thermal capture), `analyze.py`, `plot_*.py`, `probe_core_type.py` |
-| `tests/` | `test_harness.c` |
-| `data/raw/` | One CSV per run, with timestamp, config, thermal before and after, throttled flag |
-| `data/processed/` | Median, IQR, min, max, n, n_throttled, n_faulted per configuration |
-| `data/diagnostics/` | Disassembly of the chase hot loop |
-| `plots/` | PNG and PDF figures |
+## 5. Build and run
 
-## Platform notes
+Run from `Project-A1/`. Plug in AC power, turn Low Power Mode off, keep the lid open and leave the machine idle. The runner refuses to start otherwise.
 
-macOS has no `taskset`, `numactl`, cgroups, `perf`, hugetlbfs or THP; none are faked. Core placement is steered by QoS and `taskpolicy` and checked with Instruments, so it is observed, not guaranteed. `src/platform.h` isolates the clock, QoS and page-fault calls so a Linux track (`perf stat`, `taskset`, `numactl`, SMT and THP controls) can be added later without changing the benchmarks. It was not built.
+```
+./scripts/run_all.sh                 # full run, about 70 minutes: clean build, tests, experiments, plots
+QUICK=1 ./scripts/run_all.sh         # reduced sweeps, same code paths, writes only to quick/
+```
 
-## Verification
+Without measuring (seconds, any power state):
 
-Checked on 2026-10-06 on the development machine (same hardware as `docs/ENVIRONMENT.md`):
+```
+./scripts/make_plots.sh              # processed CSVs and plots from the newest raw files
+python3 scripts/build_report.py      # fill report_src/REPORT.md from data/
+python3 scripts/make_pdf.py          # report/ProjectA1_Report.pdf
+```
 
-- A data-free copy of the tree (code and docs only, produced with `git archive` excluding `data/raw`, `data/processed` and `plots`) was built and run with `QUICK=1 ./scripts/run_all.sh`. It exited 0, passed all tests, produced 11 raw files, 14 processed files and all 11 plots, with no failed runs.
-- Headline numbers from the reduced run agree with the full committed run: naive chase at 1 GB 7.76 vs 7.79 ns, random chase at 1 GB 108.5 vs 110.5 ns, background-policy compute throughput 337 vs 344 M/s, default compute throughput 1100 vs 1142 M/s (within about 4%).
-- Not checked: a full-profile re-run from the clean copy (the full data in this repository came from the original run), and a clone on a different machine. The student verification log in `docs/AI_USE.md` lists what to confirm personally.
+A new full run adds timestamped raw files; plots and the report then use the newest ones. The report text states some conclusions in words (verdicts, comparisons), so reread it against the new numbers.
+
+## 6. Report-to-file map
+
+| Report item | Script | Data (`data/raw/` prefix, then `data/processed/`) | Plot (`plots/`) |
+|---|---|---|---|
+| Tables 1, 2 | `capture_env.py` | `data/env/` | |
+| Section 1 checks | `tests/test_harness.c`, `disasm.sh` | `data/diagnostics/` | |
+| Fig. 1, Table 3 | `exp_chase.py`, `exp_chase_naive.py` | `chase_random`, `chase_naive` | `mech1_latency_naive_vs_random` |
+| Fig. 2, Table 4 | `exp_chase.py` | `chase_tlb` | `mech1_tlb` |
+| Fig. 3, Table 5 | `exp_bw.py` | `bw` | `mech1_bandwidth` |
+| Table 6 | `exp_qos.py` | `qos` to `qos_*.csv` | `mech2_idle_qos_policy` |
+| Fig. 4, Table 7 | `exp_qos.py` | `qos` to `qos_*.csv`, `qos_placement_means` | `mech2_threads` |
+| Table 8 | `exp_qos.py` | `qos` to `qos_*.csv` | `mech2_contention` |
+| Fig. 5 | `exp_qos.py`, `probe_core_type.py` | `qos`, `coretype` | `mech2_placement_clock` |
+| Figs. 6, 7, Tables 9, 10 | `exp_interaction.py` | `inter_latency`, `inter_bw` | `inter_latency_tier`, `inter_bandwidth_tier` |
+| Fig. 8 | `exp_interaction.py` | `inter_18t` to `inter_18t_ns.csv` | `inter_18threads` |
+| Fig. 9, Table 11 | `exp_chase_diag.py` | `chase_diag` | `ai_resilience_stride_diag` |
+| Table 12 | `diag_mempressure.py` | `data/diagnostics/mempressure_*.csv` | |
+| Table 14 | `compare_sessions.py` | `session_20261006/` to `replication.csv` | |
+
+Table 13, the hypothesis scorecard, is written by hand in the template; its numbers are filled by `build_report.py`.
+
+## 7. Platform limits
+
+macOS has no `perf`, `taskset`, `numactl`, cgroups, hugetlbfs or THP, and this chip has no SMT or NUMA. None are emulated. QoS and `taskpolicy` are hints, not pinning. Counters come from a private interface (`thread_selfcounts`). A Linux track was not built.

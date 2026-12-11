@@ -2,36 +2,47 @@
 
 ## Build
 
-`scripts/build.sh` compiles every `src/*.c` with
-`clang -O2 -std=c17 -Wall -Wextra -mcpu=native -pthread` (Apple clang 21.0.0). No `-ffast-math`. Benchmarks that must not be vectorized or eliminated rely on loop-carried dependencies and a sink (`asm volatile("" :: "r"(v) : "memory")`), not on lower optimization levels.
+`scripts/build.sh` compiles every `src/*.c` and `tests/test_harness.c` with
+`clang -O2 -std=c17 -Wall -Wextra -mcpu=native -pthread` (Apple clang 21.0.0). No `-ffast-math`. Benchmarks that must not be eliminated rely on loop-carried dependencies and a compiler barrier (`asm volatile("" :: "r"(v) : "memory")`). The machine code of the timed loops is written to `data/diagnostics/` by `scripts/disasm.sh`.
 
 ## Timing
 
-- One clock everywhere: `mach_absolute_time()` converted to ns (`src/platform.h`, `now_ns`).
-- Measured in E0 (`data/raw/noise_*.csv`, 3 invocations): tick granularity 41 ns (the 24 MHz timebase), call overhead 6.6 to 9.0 ns. Overhead is negligible because every timed region is at least 20 ms (chase auto-sizes `steps`, other kernels loop until 20 ms), so timer error is below 0.0003%.
-- Fixed-work noise floor (dependent 64-bit multiply-add chain, 20 M iterations, 100 reps): median 17.48 ms, min 17.38 ms, IQR/median 0.5% to 0.6%, 0.874 ns per iteration, stable across the 3 invocations to within 0.1%. Differences smaller than about 1% between configurations are therefore not interpreted.
+- One clock everywhere: `mach_absolute_time()` converted to ns (`src/platform.h`, `now_ns`). Its tick is 1/24 MHz, so every timed region is at least 20 ms (chase) or 25 ms (bandwidth).
+- E0 (`data/raw/noise_*.csv`) measures tick, call overhead and the spread of a fixed dependent multiply-add loop in each session.
 
-## Noise control (per run)
+## Per-measurement counters
 
-- Plugged in (AC), Low Power Mode off, no other heavy applications, whole experiment under `caffeinate -dimsu`.
-- `pmset -g therm` and `pmset -g batt` captured before and after every benchmark invocation (`runlib.py`, columns `therm_before`, `therm_after`). A row is flagged `throttled=1` if a speed limit or warning appears, a CPU went unavailable, the machine is on battery or in Low Power Mode, or the before/after strings differ. Flagged rows stay in raw data and are excluded from medians by `analyze.py`.
-- Configurations are shuffled every round (seeded RNG, seed recorded in code) so thermal drift does not align with any parameter.
-- Each point has at least 10 timed repetitions across several rounds (typically 3 rounds x 5 reps), with 2 warmup repetitions per invocation that are not recorded. Reported: median, IQR, min.
+`thread_selfcounts` (kind 4, time and cycles per performance level) gives instructions, cycles and CPU time of the calling thread, split into perflevel0 (Super) and perflevel1 (Performance). It is a **private, undocumented** Darwin interface with no SDK header; the declaration in `src/platform.h` follows XNU's `resource_private.h`. It needs no root. Before use it must pass two known-answer tests in `tests/test_harness.c`: a dependent add chain costs 1 cycle per add (within 10%), and a chase step retires 3 instructions (within 2%). Instruments (`xctrace`, "CPU Counters" template) is an independent cross-check of core type (`data/raw/coretype_*.csv`).
+
+From these: effective clock = cycles / CPU time; Super share = perflevel0 cycles / all cycles. macOS offers no frequency control or governor setting, so clock is measured, not set.
+
+There is no access to cache-miss or TLB-miss event counts without root, and none were used. Cache and TLB attributions rest on working-set and page-count sweeps.
+
+## Placement and isolation (no pinning on macOS)
+
+Thread affinity cannot be set. QoS classes and `taskpolicy` are **hints** to the scheduler. Placement is therefore measured per repetition, never assumed. In the interaction study a repetition is kept for conditions S and U only if at least 95% of its cycles were on Super cores, and for H and B only if at most 5% were; rejected repetitions are counted in `n_offtier`.
+
+macOS has no `perf`, `taskset`, `numactl`, cgroups, hugetlbfs or transparent huge pages, and Apple Silicon has no SMT or NUMA. None of these are emulated. No virtual machine is involved.
+
+## Noise control
+
+- AC power with Low Power Mode off: `runlib.py` refuses to start otherwise, and flags any run during which power or thermal state changed (`throttled=1`, excluded from medians, kept in raw data). Each experiment runs under `caffeinate -dimsu`.
+- `pmset -g therm`, `pmset -g batt` and the 1-minute load average are recorded around every invocation.
+- Configuration order is reshuffled every round (fixed seed).
+- Full profile: 3 rounds of 5 timed repetitions per point (15) unless stated; the sequential "before" chase uses 2 rounds, noise 3 invocations of 100 repetitions. Two warmup repetitions per invocation are discarded (one for the thread loops). Reported: median and interquartile range.
+- The machine is a laptop in normal desktop use: desktop applications were open (a few percent CPU each, see `data/env/`), and swap was heavily used.
+- `scripts/diag_mempressure.py` was added after the first full run to explain the 36-thread memory results (instructions per load far above 3). It is a diagnostic, not a pre-registered experiment.
 
 ## Validity checks
 
-- Every chase is verified as a single cycle over all nodes before timing (`chase_verify`); the binary aborts otherwise. `tests/test_harness.c` checks this for several sizes and strides, checks that the verifier rejects a two-cycle layout, and checks that n steps returns to the start and n-1 does not (known-answer checksum).
-- Timed regions record `getrusage` minor page faults. After initialization the timed region should show 0; nonzero means first-touch cost leaked into the measurement.
-- Known-answer ranges: L1-resident dependent load should be a few cycles (about 1 ns or less on this core clock), DRAM latency tens of ns to roughly 100 ns. Results outside these are flagged in the report rather than silently accepted.
-- Bandwidth is cross-checked with a second method (STREAM-like triad) added in Phase 2.
+- Every chase is verified as one cycle over all nodes before timing; the binary aborts otherwise.
+- The bandwidth kernels in both line orders must XOR to the same value as a scalar reference (tests), so each reads every line exactly once.
+- Timed regions record minor page faults; rows with a fault inside the timed region are excluded and counted (`n_faulted`).
+- Known answers: an L1 dependent load is 3 cycles; DRAM latency is of order 100 ns.
 
-## Counters and OS statistics available on this machine
+## Sessions
 
-- **Instruments CPU Counters** works without sudo when `xctrace` is invoked with `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer` (no system-wide change). The recorded trace contains `CoreTypeByThread` (per-10 ms core type: "Super" or "Performance") and `CounterMetricAggregatedForProcess` (cycles and bottleneck breakdown). This is the evidence used to verify core-tier placement of a QoS class, so placement is **observed**, not guaranteed: it holds only for the sampled runs.
-- It is not a raw L1/L2/TLB miss counter interface; the default mode ("CPU Bottlenecks") reports cycles, useful work, instruction-delivery, instruction-processing and discarded bottlenecks. Miss behavior is therefore shown mainly through latency-vs-working-set curves.
-- `getrusage` page faults, `vm_stat` and `sysctl` are used where relevant.
-- `powermetrics` needs sudo and is only used if the user approves (see `PLAN.md`).
-
-## Limits
-
-No thread pinning (QoS steers, does not pin); no direct L1/L2/TLB miss counters; SLC size not exposed; unified memory means CPU and GPU share DRAM and the OS may use compressed memory; results are for one machine and one OS build (macOS 26.5.2).
+| Session | Date | macOS | Use |
+|---|---|---|---|
+| round 1 | 2026-10-06 | 26.5.2 | earlier replicate only (`data/raw/session_20261006/`); no counters, old bandwidth kernels and TLB layout |
+| round 2 | 2026-12-11 | 27.0.1 | all results in the report (`data/raw/`) |

@@ -1,6 +1,26 @@
 # Environment
 
-Captured in Phase 0 (2026-10-06) by running the commands listed below. Raw values are copied verbatim; interpretation is marked as such.
+## Report session (2026-12-11)
+
+All results in the report were measured on this configuration. Full captures from before and after the run are in `data/env/` (written by `scripts/capture_env.py`).
+
+| Item | Value |
+|---|---|
+| Machine | MacBook Pro `Mac17,6`, Apple M5 Max, 36 GB, bare metal |
+| OS | macOS 27.0.1 (build 26A434), Darwin 27.0.0 |
+| Compiler | Apple clang 21.0.0 (clang-2100.1.1.101); `-O2 -std=c17 -Wall -Wextra -mcpu=native -pthread` |
+| Python | 3.13.15, numpy 2.5.4, matplotlib 3.11.2 |
+| SMT | none (18 physical, 18 logical CPUs) |
+| Pinning | not available; QoS and `taskpolicy` are hints |
+| Frequency / governor | no user control; effective clock measured per repetition |
+| Power | AC, `powermode 0`, no thermal warning recorded |
+| Counters | `thread_selfcounts` (private interface, no root); Instruments `xctrace` cross-check |
+
+The rest of this file is the capture from the first session (2026-10-06, macOS 26.5.2), kept as a record. Its hardware section still applies; its software versions and the statement that no PMU counters are available do not.
+
+## First session (2026-10-06)
+
+Captured by running the commands listed below. Raw values are copied verbatim; interpretation is marked as such.
 
 ## Hardware
 

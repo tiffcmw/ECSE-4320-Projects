@@ -17,7 +17,9 @@ Machine (all three projects): Apple M5 Max MacBook Pro, 18 cores (6 Super + 12 P
 1. Read the report PDF of a project first. Each report is self-contained: method, results, hypotheses scored against results, limitations.
 2. Open the project README to reproduce it. Each README maps every report table and figure to the script and data file that produce it, and gives a quick mode (Projects 1 and 2: about 2 and 4 minutes) or a re-analysis from the stored raw data (Project 3).
 
-`Project-A1/` is a separate Track A project (Advanced OS and CPU Feature Exploration) and is not covered by these three reports.
+## Track A Project A1
+
+[Project-A1/](Project-A1/) is a separate Track A project (Advanced OS and CPU Feature Exploration): cache/TLB behavior, QoS scheduling and their interaction on the same machine under macOS 27.0.1. Report: [Project-A1/report/ProjectA1_Report.pdf](Project-A1/report/ProjectA1_Report.pdf). It is not covered by the three reports above and has its own AI-use note.
 
 ## AI use
 

@@ -1,0 +1,3 @@
+wrap,qos,kind,threads,bg_threads,bg_qos,super_ms,performance_ms,super_share
+none,default,compute,4,0,none,11986.7,2.5,1.000
+none,background,compute,4,0,none,9667.4,26675.6,0.266
