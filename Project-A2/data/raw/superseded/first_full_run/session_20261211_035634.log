@@ -1,0 +1,8 @@
+2026-12-11T03:56:34 start load=2.69,2.61 Now drawing from 'AC Power' swap: total = 22528.00M  used = 21327.75M  free = 1200.25M  (encrypted)
+2026-12-11T03:57:10 round 0 breakeven: 243 configs in 36.4 s (including any lock wait) load=4.24
+2026-12-11T03:57:10 round 0 smallthreads: 24 configs in 0.2 s (including any lock wait) load=4.24
+2026-12-11T03:57:49 round 1 breakeven: 243 configs in 38.2 s (including any lock wait) load=4.24
+2026-12-11T03:57:49 round 1 smallthreads: 24 configs in 0.2 s (including any lock wait) load=4.24
+2026-12-11T03:58:25 round 2 breakeven: 243 configs in 36.6 s (including any lock wait) load=3.98
+2026-12-11T03:58:26 round 2 smallthreads: 24 configs in 0.2 s (including any lock wait) load=3.98
+2026-12-11T03:58:26 end load=3.98,3.21 Now drawing from 'AC Power' swap: total = 22528.00M  used = 21319.75M  free = 1208.25M  (encrypted)

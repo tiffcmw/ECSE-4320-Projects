@@ -1,0 +1,2 @@
+raw_rows,configs,checksum_groups,checksum_rows,checksum_worst_spread,thermal_rows,files
+5253,582,182,4686,0.00e+00,0,peaks_20261211_050644.csv speedup_20261211_050644.csv breakeven_20261211_050644.csv wset_20261211_050644.csv tiling_20261211_050644.csv structure_20261211_050644.csv conversion_20261211_050644.csv gather_20261211_050644.csv smallthreads_20261211_050644.csv sched_20261211_050644.csv
