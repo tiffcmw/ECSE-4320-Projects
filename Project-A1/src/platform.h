@@ -63,3 +63,44 @@ static inline void *map_bytes(size_t n) {
     void *p = mmap(NULL, n, PROT_READ | PROT_WRITE, MAP_ANON | MAP_PRIVATE, -1, 0);
     return p == MAP_FAILED ? NULL : p;
 }
+
+// Per-thread hardware counts split by performance level, from the private
+// (undocumented, no SDK header) Darwin call thread_selfcounts, kind
+// THSC_TIME_CPI_PER_PERF_LEVEL. Declarations follow XNU's resource_private.h.
+// Index 0 = perflevel0 (Super), 1 = perflevel1 (Performance). No root needed.
+// tests/test_harness.c checks it against known answers before it is trusted.
+#define NLEVELS 2
+typedef struct { uint64_t instructions, cycles, user_mach, system_mach; } LevelCount;
+typedef struct { LevelCount l[NLEVELS]; } Counts;
+extern int thread_selfcounts(unsigned int kind, void *buf, size_t size);
+
+static inline Counts read_counts(void) {
+    Counts c;
+    memset(&c, 0, sizeof c);
+    if (thread_selfcounts(4, c.l, sizeof c.l) != 0) memset(&c, 0, sizeof c);
+    return c;
+}
+
+// Derived values for the interval a..b of the calling thread. valid = 0 if the
+// interface returned nothing (columns are then written as zeros).
+typedef struct { int valid; double instructions, cycles, cpu_ns, super_share, ghz; } Interval;
+static inline Interval interval_counts(Counts a, Counts b) {
+    mach_timebase_info_data_t tb;
+    mach_timebase_info(&tb);
+    Interval r = {0, 0, 0, 0, 0, 0};
+    double super_cycles = 0;
+    for (int i = 0; i < NLEVELS; i++) {
+        double cyc = (double)(b.l[i].cycles - a.l[i].cycles);
+        r.cycles += cyc;
+        r.instructions += (double)(b.l[i].instructions - a.l[i].instructions);
+        r.cpu_ns += (double)(b.l[i].user_mach + b.l[i].system_mach - a.l[i].user_mach - a.l[i].system_mach)
+                    * tb.numer / tb.denom;
+        if (i == 0) super_cycles = cyc;
+    }
+    if (r.cycles > 0 && r.cpu_ns > 0) {
+        r.valid = 1;
+        r.super_share = super_cycles / r.cycles;
+        r.ghz = r.cycles / r.cpu_ns;
+    }
+    return r;
+}

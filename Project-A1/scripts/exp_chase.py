@@ -11,13 +11,15 @@ cfgs = [{"label": {"design": "random_a", "n_nodes": b // 128},
         for b in chase_sizes(q)]
 runlib.run_experiment("chase_random", "chase", cfgs, rounds=rounds)
 
-# E1b: fixed node count n, vary placement. 128 = packed lines, 4224 = 4 per 16 KB page
-# (+1 line to spread cache sets), 16512 = one per page (+1 line).
+# E1b: same number of cache lines, three placements. packed = contiguous lines;
+# paged_regular = one node per 16 KB page at a regularly advancing in-page offset
+# (the round-1 layout, stride 16512); paged_rand = one node per page at a random
+# in-page offset (round 2: the translation penalty is paged_rand minus packed).
 cfgs = []
-for stride in (128, 4224, 16512):
+for layout, stride, mode in (("packed", 128, "random"), ("paged_regular", 16512, "random"), ("paged_rand", 16384, "paged_rand")):
     for lg in range(4, 17, 2 if q else 1):
         n = 2 ** lg
-        cfgs.append({"label": {"design": "tlb", "n_nodes": n},
-                     "args": ["--bytes", str(n * stride), "--stride", str(stride), "--mode", "random",
+        cfgs.append({"label": {"design": "tlb", "layout": layout, "n_nodes": n},
+                     "args": ["--bytes", str(n * stride), "--stride", str(stride), "--mode", mode,
                               "--reps", reps, "--warmups", "2"]})
 runlib.run_experiment("chase_tlb", "chase", cfgs, rounds=rounds)

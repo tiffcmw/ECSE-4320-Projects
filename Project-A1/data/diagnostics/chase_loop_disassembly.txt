@@ -1,9 +1,14 @@
-# otool -tvV build/chase: timed hot loop of chase_run (inlined into main).
-# One dependent ldr (destination = base register) per iteration, scalar, not vectorized, not eliminated.
-# The same machine code runs for random and sequential layouts: the flaw was in the data layout, not the code.
-0000000100000d74	ldr	x8, [sp, #0x78]
-0000000100000d78	cbz	x8, 0x100000d88
-0000000100000d7c	ldr	x26, [x26]
-0000000100000d80	subs	x8, x8, #0x1
-0000000100000d84	b.ne	0x100000d7c
-0000000100000d88	cbnz	w23, 0x100000ca0
+# otool -tvV build/chase: the 'ldr xN, [xN]; subs; b.ne' loops (destination = base register, so each load depends on the last).
+# The same code runs for the random and the sequential layout; they differ only in the data.
+0000000100000edc	cbz	x24, 0x100000ef0
+0000000100000ee0	mov	x8, x24
+0000000100000ee4	ldr	x25, [x25]
+0000000100000ee8	subs	x8, x8, #0x1
+0000000100000eec	b.ne	0x100000ee4
+--
+0000000100001188	cbz	x24, 0x10000119c
+000000010000118c	mov	x8, x24
+0000000100001190	ldr	x25, [x25]
+0000000100001194	subs	x8, x8, #0x1
+0000000100001198	b.ne	0x100001190
+--

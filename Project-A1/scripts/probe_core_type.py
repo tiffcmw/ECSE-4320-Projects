@@ -14,7 +14,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from datetime import datetime
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+from paths import RAW, ROOT
 ENV = dict(os.environ, DEVELOPER_DIR="/Applications/Xcode.app/Contents/Developer")
 
 
@@ -55,7 +55,7 @@ def main():
     ap.add_argument("--wrap", default="", help="command prefix, e.g. '/usr/sbin/taskpolicy -b'")
     ap.add_argument("qos", nargs="+")
     a = ap.parse_args()
-    out_csv = os.path.join(ROOT, "data", "raw", f"coretype_{datetime.now():%Y%m%d_%H%M%S}.csv")
+    out_csv = os.path.join(RAW, f"coretype_{datetime.now():%Y%m%d_%H%M%S}.csv")
     os.makedirs(os.path.dirname(out_csv), exist_ok=True)
     with open(out_csv, "w", newline="") as f, tempfile.TemporaryDirectory() as td:
         w = csv.writer(f)
@@ -71,7 +71,7 @@ def main():
             tot = sup + per
             w.writerow([a.wrap or "none", q, a.kind, a.threads, a.bg, a.bg_qos if a.bg else "none", f"{sup:.1f}", f"{per:.1f}",
                         f"{sup / tot:.3f}" if tot else ""])
-            print(f"{(a.wrap or "plain"):28s} {q:12s} threads={a.threads} bg={a.bg}: Super {sup:8.1f} ms, Performance {per:8.1f} ms, "
+            print(f"{(a.wrap or 'plain'):28s} {q:12s} threads={a.threads} bg={a.bg}: Super {sup:8.1f} ms, Performance {per:8.1f} ms, "
                   f"Super share {sup / tot if tot else float('nan'):.3f}", flush=True)
     print("wrote", out_csv)
 

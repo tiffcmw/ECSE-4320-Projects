@@ -20,6 +20,7 @@ typedef struct {
     char *buf;
     // results, per rep
     double *wall_ns, *cpu_ns, *p50_us, *p99_us, *max_us;
+    Interval *iv;       // per-rep hardware counts of this thread
     int qos_seen;
 } Worker;
 
@@ -52,6 +53,7 @@ static void *worker_main(void *arg) {
     double *chunk_us = malloc(w->chunks * sizeof(double));
     for (int rep = -w->warmups; rep < w->reps; rep++) {
         barrier(w->nthreads);
+        Counts k0 = read_counts();
         uint64_t t0 = now_ns(), c0 = cpu_now_ns(), prev = t0;
         for (int c = 0; c < w->chunks; c++) {
             if (w->is_mem) p = chase_run(p, w->chunk_steps);
@@ -61,6 +63,7 @@ static void *worker_main(void *arg) {
             prev = t;
         }
         uint64_t t1 = now_ns(), c1 = cpu_now_ns();
+        Counts k1 = read_counts();
         sink_u64(x); sink_ptr(p);
         if (rep >= 0) {
             w->wall_ns[rep] = (double)(t1 - t0);
@@ -69,6 +72,7 @@ static void *worker_main(void *arg) {
             w->p50_us[rep] = s.median;
             w->p99_us[rep] = quantile_sorted(chunk_us, w->chunks, 0.99);
             w->max_us[rep] = s.max;
+            w->iv[rep] = interval_counts(k0, k1);
         }
     }
     free(chunk_us);
@@ -115,7 +119,8 @@ int main(int argc, char **argv) {
 
     if (arg_flag(argc, argv, "--header"))
         printf("bench,kind,threads,qos_req,qos_where,bg_threads,bg_qos,bg_kind,rep,thread,qos_seen,chunks,"
-               "work_units,wall_ms,cpu_ms,cpu_over_wall,throughput_munits_s,p50_chunk_us,p99_chunk_us,max_chunk_us\n");
+               "work_units,wall_ms,cpu_ms,cpu_over_wall,throughput_munits_s,p50_chunk_us,p99_chunk_us,max_chunk_us,"
+               "cycles_per_unit,instr_per_unit,super_share,ghz\n");
 
     // Background spinners first (they run until the workers finish).
     pthread_t *bgt = calloc(bg_threads ? bg_threads : 1, sizeof(pthread_t));
@@ -135,6 +140,7 @@ int main(int argc, char **argv) {
         w->buf = is_mem ? make_chase(bytes, 42 + i) : NULL;
         w->wall_ns = calloc(reps, 8); w->cpu_ns = calloc(reps, 8);
         w->p50_us = calloc(reps, 8); w->p99_us = calloc(reps, 8); w->max_us = calloc(reps, 8);
+        w->iv = calloc(reps, sizeof(Interval));
         pthread_create(&th[i], NULL, worker_main, w);
     }
     if (!inside) set_thread_qos(qos);  // flawed: applied to main, which only waits
@@ -146,10 +152,11 @@ int main(int argc, char **argv) {
     for (int r = 0; r < reps; r++)
         for (int i = 0; i < nthreads; i++) {
             Worker *w = &ws[i];
-            printf("qos,%s,%d,%s,%s,%d,%s,%s,%d,%d,%d,%d,%.0f,%.3f,%.3f,%.4f,%.3f,%.1f,%.1f,%.1f\n", kind, nthreads, qos_s,
+            printf("qos,%s,%d,%s,%s,%d,%s,%s,%d,%d,%d,%d,%.0f,%.3f,%.3f,%.4f,%.3f,%.1f,%.1f,%.1f,%.4f,%.4f,%.4f,%.4f\n", kind, nthreads, qos_s,
                    where, bg_threads, bg_threads ? bg_qos_s : "none", bg_threads ? (bg_mem ? "mem" : "compute") : "none", r, i,
                    w->qos_seen, chunks, units, w->wall_ns[r] / 1e6, w->cpu_ns[r] / 1e6, w->cpu_ns[r] / w->wall_ns[r],
-                   units / w->wall_ns[r] * 1e3, w->p50_us[r], w->p99_us[r], w->max_us[r]);
+                   units / w->wall_ns[r] * 1e3, w->p50_us[r], w->p99_us[r], w->max_us[r], w->iv[r].cycles / units, w->iv[r].instructions / units,
+                   w->iv[r].super_share, w->iv[r].ghz);
         }
     return 0;
 }

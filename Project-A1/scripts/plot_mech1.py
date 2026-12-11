@@ -31,37 +31,39 @@ def latency_plots():
 
 
 def tlb_plot():
-    rows = series("chase_tlb", "ns_per_load", ["bytes", "stride", "n_nodes"])
-    fig, ax = pl.new_ax()
-    for ci, (stride, lab) in enumerate(((128, "packed (stride 128 B)"), (4224, "4 nodes per 16 KB page"),
-                                        (16512, "1 node per 16 KB page"))):
-        rs = sorted([r for r in rows if int(r["stride"]) == stride], key=lambda r: int(r["n_nodes"]))
-        pl.band(ax, pl.col(rs, "n_nodes"), pl.col(rs, "median"), pl.col(rs, "q1"), pl.col(rs, "q3"), lab, pl.COLORS[ci], pl.col(rs, "min"))
-    ax.set_xscale("log", base=2)
-    ax.set_xlabel("Number of nodes (= cache lines touched)")
-    ax.set_ylabel("Latency per dependent load (ns)")
-    ax.set_title("TLB reach: same line count, different page count (16 KB pages)")
-    ax.legend(fontsize=8)
+    rows = series("chase_tlb", "ns_per_load", ["layout", "n_nodes"])
+    fig = pl.new_ax()[0]; fig.clf(); fig.set_size_inches(11, 4.4)
+    a1, a2 = fig.subplots(1, 2)
+    med = {}
+    for ci, (layout, lab) in enumerate((("packed", "packed lines"), ("paged_regular", "1 line per page, regular offsets (round 1)"),
+                                        ("paged_rand", "1 line per page, random offsets"))):
+        rs = sorted([r for r in rows if r["layout"] == layout], key=lambda r: int(r["n_nodes"]))
+        med[layout] = {int(r["n_nodes"]): float(r["median"]) for r in rs}
+        pl.band(a1, pl.col(rs, "n_nodes"), pl.col(rs, "median"), pl.col(rs, "q1"), pl.col(rs, "q3"), lab, pl.COLORS[ci])
+    for ci, (layout, lab) in ((1, ("paged_regular", "regular offsets minus packed")), (2, ("paged_rand", "random offsets minus packed"))):
+        xs = sorted(set(med[layout]) & set(med["packed"]))
+        a2.plot(xs, [med[layout][x] - med["packed"][x] for x in xs], "o-", ms=3.5, color=pl.COLORS[ci], label=lab)
+    for ax, yl, t in ((a1, "Latency per dependent load (ns)", "Same line count, three placements"),
+                      (a2, "Added latency over packed (ns)", "Cost of spreading lines over pages")):
+        ax.set_xscale("log", base=2); ax.grid(True, alpha=0.25); ax.set_ylabel(yl); ax.set_title(t); ax.legend(fontsize=8)
+        ax.set_xlabel("Lines touched (= 16 KB pages when paged)")
     pl.save(fig, "mech1_tlb")
 
 
 def bw_plot():
     rows = series("bw", "gbps", ["kernel_cfg", "bytes"])
     fig, ax = pl.new_ax()
-    kernels = [("read_seq", "sequential read (NEON)"), ("triad", "STREAM-like triad (24 B/elem)"),
-               ("stride4", "stride 4 lines (512 B)"), ("stride16", "stride 16 lines (2 KB)"),
-               ("stride128", "stride 128 lines (16 KB)"), ("read_rand", "random line reads")]
-    for ci, (k, lab) in enumerate(kernels):
+    for ci, (k, lab) in enumerate((("read_seq", "read, sequential line order"), ("read_rand", "read, random line order"),
+                                   ("triad", "triad (24 B per element)"))):
         rs = sorted([r for r in rows if r["kernel_cfg"] == k], key=lambda r: int(r["bytes"]))
-        if rs:
-            pl.band(ax, pl.col(rs, "bytes"), pl.col(rs, "median"), pl.col(rs, "q1"), pl.col(rs, "q3"), lab, pl.COLORS[ci % 6])
+        pl.band(ax, pl.col(rs, "bytes"), pl.col(rs, "median"), pl.col(rs, "q1"), pl.col(rs, "q3"), lab, pl.COLORS[ci])
     ax.set_xscale("log", base=2); ax.set_yscale("log")
     ax.xaxis.set_major_formatter(FuncFormatter(pl.fmt_bytes))
     ax.set_xlabel("Working set (bytes)")
-    ax.set_ylabel("Bandwidth (GB/s, line traffic)")
-    ax.set_title("Single-thread bandwidth vs working set and access pattern")
+    ax.set_ylabel("Bandwidth (GB/s)")
+    ax.set_title("Single-thread bandwidth: same bytes, different line order")
     pl.mark_bounds(ax, (0, 3))
-    ax.legend(fontsize=7)
+    ax.legend(fontsize=8)
     pl.save(fig, "mech1_bandwidth")
 
 

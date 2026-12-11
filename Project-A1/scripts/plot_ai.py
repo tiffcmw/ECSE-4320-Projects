@@ -4,7 +4,7 @@ import csv
 import plotlib as pl
 from matplotlib.ticker import FuncFormatter
 
-rows = [r for r in csv.DictReader(open(f"{pl.ROOT}/data/processed/chase_diag.csv")) if r["n"] != "0"]
+rows = [r for r in csv.DictReader(open(f"{pl.PROCESSED}/chase_diag.csv")) if r["n"] != "0"]
 seq = sorted([r for r in rows if r["design"] == "seq"], key=lambda r: int(r["stride"]))
 rnd = [r for r in rows if r["design"] == "random"][0]
 fig, ax = pl.new_ax((7.5, 4.6))

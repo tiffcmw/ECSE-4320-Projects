@@ -60,3 +60,44 @@ static inline void *chase_run(void *start, uint64_t steps) {
     for (uint64_t i = 0; i < steps; i++) p = (void **)*p;
     return p;
 }
+
+// One node in each 16 KB page, at a uniformly random 128 B line inside the page
+// (fixed seed), linked as a random single cycle. Used to measure translation
+// cost without the regular in-page offsets that add cache-set conflicts.
+// offs receives the node offsets; the chase starts at buf + offs[0].
+static inline size_t chase_build_paged_rand(char *buf, size_t pages, uint64_t seed, size_t *offs) {
+    const size_t page = 16384, line = 128;
+    if (pages < 2 || pages > UINT32_MAX) return 0;
+    Rng r = { seed ^ 0xD1B54A32D192ED03ULL };
+    for (size_t i = 0; i < pages; i++) offs[i] = i * page + rng_below(&r, page / line) * line;
+    uint32_t *perm = malloc(pages * sizeof(uint32_t));
+    if (!perm) return 0;
+    for (size_t i = 0; i < pages; i++) perm[i] = (uint32_t)i;
+    for (size_t i = pages - 1; i > 0; i--) {
+        size_t j = rng_below(&r, i);
+        uint32_t t = perm[i]; perm[i] = perm[j]; perm[j] = t;
+    }
+    for (size_t i = 0; i < pages; i++) *(void **)(buf + offs[i]) = buf + offs[perm[i]];
+    free(perm);
+    return pages;
+}
+
+// Single-cycle check for the paged layout: n steps visit n distinct pages, each
+// at its node address, and return to the start.
+static inline int chase_verify_paged(char *buf, size_t pages, const size_t *offs) {
+    const size_t page = 16384;
+    uint8_t *seen = calloc(pages, 1);
+    if (!seen) return 0;
+    char *start = buf + offs[0], *p = start;
+    size_t steps = 0;
+    int ok = 1;
+    do {
+        size_t o = (size_t)(p - buf), idx = o / page;
+        if (idx >= pages || offs[idx] != o || seen[idx]) { ok = 0; break; }
+        seen[idx] = 1;
+        p = *(char **)p;
+        steps++;
+    } while (p != start && steps <= pages);
+    free(seen);
+    return ok && steps == pages && p == start;
+}

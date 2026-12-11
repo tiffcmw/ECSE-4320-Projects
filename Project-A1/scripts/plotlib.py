@@ -6,8 +6,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-PLOTS = os.path.join(ROOT, "plots")
+from paths import PLOTS, PROCESSED, ROOT  # noqa: E402,F401
 COLORS = ["#1f77b4", "#d95f02", "#1b9e77", "#7570b3", "#e7298a", "#666666"]
 
 # Cache boundaries from sysctl (docs/ENVIRONMENT.md). SLC size is not exposed.

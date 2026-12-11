@@ -15,9 +15,7 @@ import sys
 import time
 from datetime import datetime
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
-RAW = os.path.join(ROOT, "data", "raw")
-BUILD = os.path.join(ROOT, "build")
+from paths import BUILD, RAW
 
 
 def _sh(cmd):
@@ -40,7 +38,8 @@ def thermal_state():
         if "warning level" in line.lower() and "no " not in line.lower():
             throttled = True
     ac = "AC" if "AC Power" in batt else "BATT"
-    lpm = "LPM" if re.search(r"lowpowermode\s+1", _sh("pmset -g")) else "noLPM"
+    # macOS 27 reports "powermode" (1 = Low Power Mode); older releases "lowpowermode".
+    lpm = "LPM" if re.search(r"\b(lowpowermode|powermode)\s+1\b", _sh("pmset -g")) else "noLPM"
     if ac != "AC" or lpm == "LPM":
         throttled = True
     compact = "|".join(l.strip() for l in t.splitlines() if l.strip() and not l.startswith("Note:"))
@@ -55,6 +54,9 @@ def run_experiment(name, binary, configs, rounds=3, seed=1, extra_cols=None, out
     The first binary invocation supplies the CSV header (first line starting
     with a non-data header). Returns path of raw CSV."""
     os.makedirs(out_dir, exist_ok=True)
+    state, bad = thermal_state()
+    if bad and os.environ.get("ALLOW_BAD_POWER") != "1":
+        sys.exit(f"[{name}] refusing to run: {state}. Plug in AC power and turn Low Power Mode off.")
     stamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     path = os.path.join(out_dir, f"{name}_{stamp}.csv")
     rng = random.Random(seed)
@@ -72,6 +74,7 @@ def run_experiment(name, binary, configs, rounds=3, seed=1, extra_cols=None, out
             before, thr_b = thermal_state()
             ts = datetime.now().isoformat(timespec="seconds")
             hog = None
+            load1 = f"{os.getloadavg()[0]:.2f}"
             if cfg.get("hog"):  # competing load in a separate process
                 hog = subprocess.Popen([os.path.join(BUILD, "qos_loop")] + cfg["hog"],
                                        stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
@@ -84,6 +87,8 @@ def run_experiment(name, binary, configs, rounds=3, seed=1, extra_cols=None, out
                 time.sleep(1.0)
             after, thr_a = thermal_state()
             done += 1
+            if hog and hog.returncode not in (-15, 0):
+                print(f"[{name}] WARNING: competing process exited with {hog.returncode}", file=sys.stderr)
             if res.returncode != 0:
                 print(f"[{name}] FAILED rc={res.returncode} args={cfg['args']}: {res.stderr.strip()}", file=sys.stderr)
                 continue
@@ -93,12 +98,12 @@ def run_experiment(name, binary, configs, rounds=3, seed=1, extra_cols=None, out
                 lab_cols = list((cfg.get("label") or {}).keys())
                 writer = csv.writer(fh)
                 writer.writerow(["timestamp", "experiment", "round", "config_id", "therm_before",
-                                 "therm_after", "throttled"] + lab_cols + header)
+                                 "therm_after", "throttled", "load1"] + lab_cols + header)
                 fh.flush()
             lab_vals = [(cfg.get("label") or {}).get(c, "") for c in lab_cols]
             thr = int(thr_b or thr_a or (before != after))
             for r in rows:
-                writer.writerow([ts, name, rnd, ci, before, after, thr] + lab_vals + r)
+                writer.writerow([ts, name, rnd, ci, before, after, thr, load1] + lab_vals + r)
             fh.flush()
             if done % 10 == 0 or done == total:
                 el = time.time() - t_start

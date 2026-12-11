@@ -11,3 +11,4 @@ import analyze
 analyze.write_processed("chase_diag", analyze.aggregate(analyze.load("chase_diag"), "ns_per_load", ["design", "stride"]))
 PY
 python3 plot_ai.py
+python3 compare_sessions.py
